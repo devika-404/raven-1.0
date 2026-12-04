@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAVEN - Incident Management</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="app-container">
+    <aside class="sidebar">
+        <div class="brand">
+            <h1>RAVEN</h1>
+            <p>WEB PROTECTION</p>
+        </div>
+        <nav>
+            <a href="../index.html">Dashboard</a>
+            <a href="live-monitoring.html">Live Monitoring</a>
+            <a href="manual-scanner.html">Manual Scanner</a>
+            <a href="attack-detection.html">Attack Detection</a>
+            <a href="website-blocking.html">Website Blocking</a>
+            <a href="incident-management.html" class="active">Incident Management</a>
+            <a href="protection-settings.html">Protection Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+            <p>RAVEN v1.0.0</p>
+            <p>Security System</p>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h2>Incident Management</h2>
+                <p>Review and manage recorded security incidents.</p>
+            </div>
+            <span class="system-status">System Online</span>
+        </header>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <p>Total Incidents</p>
+                <h2>0</h2>
+            </div>
+            <div class="stat-card">
+                <p>High Risk</p>
+                <h2>0</h2>
+            </div>
+            <div class="stat-card">
+                <p>Medium Risk</p>
+                <h2>0</h2>
+            </div>
+            <div class="stat-card">
+                <p>Low Risk</p>
+                <h2>0</h2>
+            </div>
+        </section>
+
+        <section class="panel page-panel">
+            <h3>Security Incident Records</h3>
+
+            <div class="table-wrapper">
+                <table class="incident-table">
+                    <thead>
+                        <tr>
+                            <th>Incident ID</th>
+                            <th>Website</th>
+                            <th>Attack Type</th>
+                            <th>Risk Level</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="5" class="empty-cell">
+                                No security incidents recorded yet.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

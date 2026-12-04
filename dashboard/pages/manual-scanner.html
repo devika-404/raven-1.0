@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAVEN - Manual Scanner</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="app-container">
+    <aside class="sidebar">
+        <div class="brand">
+            <h1>RAVEN</h1>
+            <p>WEB PROTECTION</p>
+        </div>
+        <nav>
+            <a href="../index.html">Dashboard</a>
+            <a href="live-monitoring.html">Live Monitoring</a>
+            <a href="manual-scanner.html" class="active">Manual Scanner</a>
+            <a href="attack-detection.html">Attack Detection</a>
+            <a href="website-blocking.html">Website Blocking</a>
+            <a href="incident-management.html">Incident Management</a>
+            <a href="protection-settings.html">Protection Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+            <p>RAVEN v1.0.0</p>
+            <p>Security System</p>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h2>Manual Website Scanner</h2>
+                <p>Check a website for suspicious characteristics.</p>
+            </div>
+            <span class="system-status">System Online</span>
+        </header>
+
+        <section class="panel page-panel">
+            <h3>Scan a Website</h3>
+            <p class="description">
+                Enter a website address to request a RAVEN security analysis.
+            </p>
+
+            <form id="scan-form">
+                <label for="website-url">Website URL</label>
+                <input
+                    type="url"
+                    id="website-url"
+                    placeholder="https://example.com"
+                    required
+                >
+                <button type="submit" class="action-button">
+                    Scan Website
+                </button>
+            </form>
+
+            <p id="scan-message" class="empty-message">
+                No scan has been performed yet.
+            </p>
+        </section>
+
+        <section class="panel page-panel">
+            <h3>Scan Result</h3>
+            <div class="info-row">
+                <span>Website</span>
+                <strong id="scanned-website">Not scanned</strong>
+            </div>
+            <div class="info-row">
+                <span>Risk Level</span>
+                <strong id="risk-level">Not available</strong>
+            </div>
+            <div class="info-row">
+                <span>Scan Status</span>
+                <strong id="scan-status">Waiting for scan</strong>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+document.getElementById("scan-form").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const url = document.getElementById("website-url").value;
+
+    document.getElementById("scanned-website").textContent = url;
+    document.getElementById("risk-level").textContent = "Pending analysis";
+    document.getElementById("scan-status").textContent = "Request not connected to backend";
+    document.getElementById("scan-message").textContent =
+        "The interface is working. Connect the scanner API to perform an actual security scan.";
+});
+</script>
+</body>
+</html>

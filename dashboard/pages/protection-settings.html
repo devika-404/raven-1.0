@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAVEN - Protection Settings</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="app-container">
+    <aside class="sidebar">
+        <div class="brand">
+            <h1>RAVEN</h1>
+            <p>WEB PROTECTION</p>
+        </div>
+        <nav>
+            <a href="../index.html">Dashboard</a>
+            <a href="live-monitoring.html">Live Monitoring</a>
+            <a href="manual-scanner.html">Manual Scanner</a>
+            <a href="attack-detection.html">Attack Detection</a>
+            <a href="website-blocking.html">Website Blocking</a>
+            <a href="incident-management.html">Incident Management</a>
+            <a href="protection-settings.html" class="active">Protection Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+            <p>RAVEN v1.0.0</p>
+            <p>Security System</p>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h2>Protection Settings</h2>
+                <p>Configure your browser security preferences.</p>
+            </div>
+            <span class="system-status">System Online</span>
+        </header>
+
+        <section class="panel page-panel">
+            <h3>General Protection</h3>
+
+            <div class="setting-row">
+                <div>
+                    <strong>Browser Protection</strong>
+                    <p>Enable or disable RAVEN's browser protection.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="protection-toggle">
+                    <span class="switch-slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-row">
+                <div>
+                    <strong>Phishing Detection</strong>
+                    <p>Check websites for suspicious phishing characteristics.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" checked>
+                    <span class="switch-slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-row">
+                <div>
+                    <strong>Suspicious Redirect Detection</strong>
+                    <p>Monitor potentially deceptive website redirects.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" checked>
+                    <span class="switch-slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-row">
+                <div>
+                    <strong>Suspicious Download Warnings</strong>
+                    <p>Warn about potentially unsafe downloads.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" checked>
+                    <span class="switch-slider"></span>
+                </label>
+            </div>
+
+            <button class="action-button" id="save-settings">
+                Save Settings
+            </button>
+
+            <p id="settings-message" class="empty-message">
+                Settings have not been saved.
+            </p>
+        </section>
+    </main>
+</div>
+
+<script>
+document.getElementById("save-settings").addEventListener("click", function() {
+    const enabled = document.getElementById("protection-toggle").checked;
+
+    document.getElementById("settings-message").textContent =
+        enabled
+        ? "Protection preference selected: ON. Backend integration is pending."
+        : "Protection preference selected: OFF. Backend integration is pending.";
+});
+</script>
+</body>
+</html>

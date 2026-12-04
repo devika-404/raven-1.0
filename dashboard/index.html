@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAVEN | Security Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <h1>RAVEN</h1>
+                <p>WEB PROTECTION SYSTEM</p>
+            </div>
+
+            <nav>
+                <a href="index.html" class="nav-link active">Dashboard</a>
+                <a href="pages/live-monitoring.html" class="nav-link">Live Monitoring</a>
+                <a href="pages/manual-scanner.html" class="nav-link">Manual Scanner</a>
+                <a href="pages/attack-detection.html" class="nav-link">Attack Detection</a>
+                <a href="pages/website-blocking.html" class="nav-link">Website Blocking</a>
+                <a href="pages/incident-management.html" class="nav-link">Incident Management</a>
+                <a href="pages/protection-settings.html" class="nav-link">Protection Settings</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                RAVEN v1.0.0
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h2>Security Dashboard</h2>
+                    <p>Monitor your browser security activities.</p>
+                </div>
+
+                <div class="system-status">
+                    <span class="status-indicator"></span>
+                    <span>System Online</span>
+                </div>
+            </header>
+
+            <!-- Protection Status -->
+            <section class="protection-banner">
+                <div>
+                    <h3>Browser Protection</h3>
+                    <p id="protection-status">
+                        Extension connected in development mode
+                    </p>
+                </div>
+
+                <span class="status-label">NOT ACTIVE</span>
+            </section>
+
+            <!-- Statistics -->
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <p>Total Detected Threats</p>
+                    <h2 id="threat-count">0</h2>
+                    <span>Recorded security detections</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Blocked Websites</p>
+                    <h2 id="blocked-count">0</h2>
+                    <span>Websites on the blocklist</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Security Incidents</p>
+                    <h2 id="incident-count">0</h2>
+                    <span>Recorded incidents</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Protection Status</p>
+                    <h2 id="protection-value">OFF</h2>
+                    <span>Current extension setting</span>
+                </div>
+
+            </section>
+
+            <!-- Lower Content -->
+            <section class="content-grid">
+
+                <div class="panel">
+                    <h3>Threat Categories</h3>
+
+                    <div class="category-row">
+                        <span>Phishing</span>
+                        <strong>0</strong>
+                    </div>
+
+                    <div class="category-row">
+                        <span>Fake CAPTCHA</span>
+                        <strong>0</strong>
+                    </div>
+
+                    <div class="category-row">
+                        <span>Fake Browser Updates</span>
+                        <strong>0</strong>
+                    </div>
+
+                    <div class="category-row">
+                        <span>Suspicious Downloads</span>
+                        <strong>0</strong>
+                    </div>
+
+                    <div class="category-row">
+                        <span>Malicious Redirects</span>
+                        <strong>0</strong>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Recent Security Incidents</h3>
+
+                    <div id="incident-list">
+                        <p class="empty-message">
+                            No security incidents recorded yet.
+                        </p>
+                    </div>
+                </div>
+
+            </section>
+
+            <footer class="main-footer">
+                RAVEN – Web Deception and Social Engineering Protection
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script src="js/dashboard.js"></script>
+
+</body>
+</html>
