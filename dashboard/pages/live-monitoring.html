@@ -1,76 +1,131 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RAVEN - Live Monitoring</title>
+    <title>RAVEN | Live Monitoring</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
+
 <body>
-<div class="app-container">
-    <aside class="sidebar">
-        <div class="brand">
-            <h1>RAVEN</h1>
-            <p>WEB PROTECTION</p>
-        </div>
-        <nav>
-            <a href="../index.html">Dashboard</a>
-            <a href="live-monitoring.html" class="active">Live Monitoring</a>
-            <a href="manual-scanner.html">Manual Scanner</a>
-            <a href="attack-detection.html">Attack Detection</a>
-            <a href="website-blocking.html">Website Blocking</a>
-            <a href="incident-management.html">Incident Management</a>
-            <a href="protection-settings.html">Protection Settings</a>
-        </nav>
-        <div class="sidebar-footer">
-            <p>RAVEN v1.0.0</p>
-            <p>Security System</p>
-        </div>
-    </aside>
 
-    <main class="main-content">
-        <header class="topbar">
-            <div>
-                <h2>Live Browser Monitoring</h2>
-                <p>Monitor current browser activity and security status.</p>
-            </div>
-            <span class="system-status">System Online</span>
-        </header>
+    <div class="app-container">
 
-        <section class="protection-banner">
-            <div>
-                <h3>Live Protection Status</h3>
-                <p>Browser monitoring interface</p>
-            </div>
-            <span class="protection-status">NOT ACTIVE</span>
-        </section>
+        <!-- Sidebar -->
+        <aside class="sidebar">
 
-        <section class="panel page-panel">
-            <h3>Current Browser Activity</h3>
-            <div class="info-row">
-                <span>Current Website</span>
-                <strong>Waiting for browser connection</strong>
+            <div class="brand">
+                <h1>RAVEN</h1>
+                <p>WEB PROTECTION SYSTEM</p>
             </div>
-            <div class="info-row">
-                <span>Website Address</span>
-                <strong>Not available</strong>
-            </div>
-            <div class="info-row">
-                <span>Monitoring Status</span>
-                <strong>Waiting for connection</strong>
-            </div>
-            <div class="info-row">
-                <span>Threat Status</span>
-                <strong>No scan performed</strong>
-            </div>
-        </section>
 
-        <section class="panel page-panel">
-            <h3>Recent Browser Activity</h3>
-            <p class="empty-message">No browser activity has been recorded yet.</p>
-        </section>
-    </main>
-</div>
+            <nav>
+                <span class="nav-group">Overview</span>
+                <a href="../index.html" class="nav-link">Dashboard</a>
+                <a href="live-monitoring.html" class="nav-link active">Live Monitoring</a>
+
+                <span class="nav-group">Threat Intelligence</span>
+                <a href="manual-scanner.html" class="nav-link">Manual Scanner</a>
+                <a href="attack-detection.html" class="nav-link">Attack Detection</a>
+
+                <span class="nav-group">Operations</span>
+                <a href="website-blocking.html" class="nav-link">Website Blocking</a>
+                <a href="incident-management.html" class="nav-link">Incident Management</a>
+
+                <span class="nav-group">Administration</span>
+                <a href="protection-settings.html" class="nav-link">Protection Settings</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                RAVEN v1.0.0
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h2>Live Browser Monitoring</h2>
+                    <p>Monitor current browser activity and security status.</p>
+                </div>
+
+                <div class="topbar-actions">
+                    <div class="system-status">
+                        <span class="status-indicator"></span>
+                        <span>System Online</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Live Protection Status -->
+            <section class="protection-banner">
+                <div>
+                    <h3>Live Protection Status</h3>
+                    <p>Browser monitoring interface</p>
+                </div>
+
+                <span class="status-label">NOT ACTIVE</span>
+            </section>
+
+            <!-- Current Browser Activity -->
+            <section class="panel page-panel">
+
+                <div class="panel-head">
+                    <h3>Current Browser Activity</h3>
+                    <span class="live-badge"><i></i>Waiting</span>
+                </div>
+
+                <div class="info-grid info-stack">
+
+                    <div class="info-row">
+                        <span>Current Website</span>
+                        <strong>Waiting for browser connection</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Website Address</span>
+                        <strong>Not available</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Monitoring Status</span>
+                        <strong>Waiting for connection</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Threat Status</span>
+                        <strong>No scan performed</strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Recent Browser Activity -->
+            <section class="panel page-panel">
+
+                <div class="panel-head">
+                    <h3>Recent Browser Activity</h3>
+                    <span class="chip">Last 24 hours</span>
+                </div>
+
+                <div id="activity-list">
+                    <p class="empty-message">
+                        No browser activity has been recorded yet.
+                    </p>
+                </div>
+
+            </section>
+
+            <footer class="main-footer">
+                RAVEN – Web Deception and Social Engineering Protection
+            </footer>
+
+        </main>
+
+    </div>
+
 </body>
 </html>

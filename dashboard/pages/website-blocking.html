@@ -1,105 +1,187 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RAVEN - Website Blocking</title>
+    <title>RAVEN | Website Blocking</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
+
 <body>
-<div class="app-container">
-    <aside class="sidebar">
-        <div class="brand">
-            <h1>RAVEN</h1>
-            <p>WEB PROTECTION</p>
-        </div>
-        <nav>
-            <a href="../index.html">Dashboard</a>
-            <a href="live-monitoring.html">Live Monitoring</a>
-            <a href="manual-scanner.html">Manual Scanner</a>
-            <a href="attack-detection.html">Attack Detection</a>
-            <a href="website-blocking.html" class="active">Website Blocking</a>
-            <a href="incident-management.html">Incident Management</a>
-            <a href="protection-settings.html">Protection Settings</a>
-        </nav>
-        <div class="sidebar-footer">
-            <p>RAVEN v1.0.0</p>
-            <p>Security System</p>
-        </div>
-    </aside>
 
-    <main class="main-content">
-        <header class="topbar">
-            <div>
-                <h2>Website Blocking and Access Control</h2>
-                <p>Manage blocked and trusted website addresses.</p>
+    <div class="app-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <h1>RAVEN</h1>
+                <p>WEB PROTECTION SYSTEM</p>
             </div>
-            <span class="system-status">System Online</span>
-        </header>
 
-        <section class="panel page-panel">
-            <h3>Add Website to Blocklist</h3>
+            <nav>
+                <span class="nav-group">Overview</span>
+                <a href="../index.html" class="nav-link">Dashboard</a>
+                <a href="live-monitoring.html" class="nav-link">Live Monitoring</a>
 
-            <form id="block-form">
-                <label for="block-url">Website Address</label>
-                <input
-                    type="text"
-                    id="block-url"
-                    placeholder="example.com"
-                    required
-                >
-                <button type="submit" class="action-button">
-                    Add to Blocklist
-                </button>
-            </form>
-        </section>
+                <span class="nav-group">Threat Intelligence</span>
+                <a href="manual-scanner.html" class="nav-link">Manual Scanner</a>
+                <a href="attack-detection.html" class="nav-link">Attack Detection</a>
 
-        <section class="panel page-panel">
-            <h3>Blocked Websites</h3>
-            <div id="blocked-list">
-                <p class="empty-message">No websites have been added to the blocklist.</p>
+                <span class="nav-group">Operations</span>
+                <a href="website-blocking.html" class="nav-link active">Website Blocking</a>
+                <a href="incident-management.html" class="nav-link">Incident Management</a>
+
+                <span class="nav-group">Administration</span>
+                <a href="protection-settings.html" class="nav-link">Protection Settings</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                RAVEN v1.0.0
             </div>
-        </section>
 
-        <section class="panel page-panel">
-            <h3>Trusted Websites (Allowlist)</h3>
-            <p class="empty-message">
-                No trusted websites have been added yet.
-            </p>
-        </section>
-    </main>
-</div>
+        </aside>
 
-<script>
-document.getElementById("block-form").addEventListener("submit", function(event) {
-    event.preventDefault();
+        <!-- Main Content -->
+        <main class="main-content">
 
-    const input = document.getElementById("block-url");
-    const website = input.value.trim();
+            <header class="topbar">
+                <div>
+                    <h2>Website Blocking and Access Control</h2>
+                    <p>Manage blocked and trusted website addresses.</p>
+                </div>
 
-    if (!website) return;
+                <div class="topbar-actions">
+                    <div class="system-status">
+                        <span class="status-indicator"></span>
+                        <span>System Online</span>
+                    </div>
+                </div>
+            </header>
 
-    const list = document.getElementById("blocked-list");
+            <!-- Add to blocklist -->
+            <section class="panel page-panel">
 
-    if (list.querySelector(".empty-message")) {
-        list.innerHTML = "";
-    }
+                <div class="panel-head">
+                    <h3>Add Website to Blocklist</h3>
+                    <span class="chip">Blocklist</span>
+                </div>
 
-    const item = document.createElement("div");
-    item.className = "info-row";
+                <form id="block-form" class="scan-form">
+                    <label for="block-url">Website Address</label>
 
-    const name = document.createElement("span");
-    name.textContent = website;
+                    <div class="scan-controls">
+                        <input
+                            type="text"
+                            id="block-url"
+                            placeholder="example.com"
+                            required
+                        >
+                        <button type="submit" class="action-button">
+                            Add to Blocklist
+                        </button>
+                    </div>
+                </form>
 
-    const status = document.createElement("strong");
-    status.textContent = "Added locally";
+            </section>
 
-    item.append(name, status);
-    list.appendChild(item);
+            <!-- Blocked websites -->
+            <section class="panel page-panel">
 
-    input.value = "";
-});
-</script>
+                <div class="panel-head">
+                    <h3>Blocked Websites</h3>
+                    <span class="chip" id="blocked-chip">0 blocked</span>
+                </div>
+
+                <div id="blocked-list" class="blocked-list">
+                    <p class="empty-message">No websites have been added to the blocklist.</p>
+                </div>
+
+            </section>
+
+            <!-- Allowlist -->
+            <section class="panel page-panel">
+
+                <div class="panel-head">
+                    <h3>Trusted Websites (Allowlist)</h3>
+                    <span class="chip">0 trusted</span>
+                </div>
+
+                <p class="empty-message">
+                    No trusted websites have been added yet.
+                </p>
+
+            </section>
+
+            <footer class="main-footer">
+                RAVEN – Web Deception and Social Engineering Protection
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script>
+        const blockedList = document.getElementById("blocked-list");
+        const blockedChip = document.getElementById("blocked-chip");
+
+        const EMPTY_TEXT = "No websites have been added to the blocklist.";
+
+        function updateBlockedState() {
+            const count = blockedList.querySelectorAll(".info-row").length;
+
+            blockedChip.textContent = count + " blocked";
+
+            if (count === 0 && !blockedList.querySelector(".empty-message")) {
+                const empty = document.createElement("p");
+                empty.className = "empty-message";
+                empty.textContent = EMPTY_TEXT;
+                blockedList.appendChild(empty);
+            }
+        }
+
+        document.getElementById("block-form").addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const input = document.getElementById("block-url");
+            const website = input.value.trim();
+
+            if (!website) return;
+
+            if (blockedList.querySelector(".empty-message")) {
+                blockedList.innerHTML = "";
+            }
+
+            const item = document.createElement("div");
+            item.className = "info-row";
+
+            const name = document.createElement("span");
+            name.className = "site-name";
+            name.textContent = website;
+
+            const actions = document.createElement("div");
+            actions.className = "row-actions";
+
+            const status = document.createElement("strong");
+            status.textContent = "Added locally";
+
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "remove-button";
+            remove.textContent = "Remove";
+            remove.addEventListener("click", function () {
+                item.remove();
+                updateBlockedState();
+            });
+
+            actions.append(status, remove);
+            item.append(name, actions);
+            blockedList.appendChild(item);
+
+            input.value = "";
+            updateBlockedState();
+        });
+    </script>
+
 </body>
 </html>

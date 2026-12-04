@@ -1,0 +1,30 @@
+
+{
+  "manifest_version": 3,
+  "name": "RAVEN - Web Protection",
+  "version": "1.0.0",
+  "description": "Detects and helps prevent deceptive websites and social engineering attacks.",
+  "permissions": [
+    "activeTab",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "RAVEN Web Protection"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,99 +1,183 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RAVEN - Attack Detection</title>
+    <title>RAVEN | Attack Detection</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
+
 <body>
-<div class="app-container">
-    <aside class="sidebar">
-        <div class="brand">
-            <h1>RAVEN</h1>
-            <p>WEB PROTECTION</p>
-        </div>
-        <nav>
-            <a href="../index.html">Dashboard</a>
-            <a href="live-monitoring.html">Live Monitoring</a>
-            <a href="manual-scanner.html">Manual Scanner</a>
-            <a href="attack-detection.html" class="active">Attack Detection</a>
-            <a href="website-blocking.html">Website Blocking</a>
-            <a href="incident-management.html">Incident Management</a>
-            <a href="protection-settings.html">Protection Settings</a>
-        </nav>
-        <div class="sidebar-footer">
-            <p>RAVEN v1.0.0</p>
-            <p>Security System</p>
-        </div>
-    </aside>
 
-    <main class="main-content">
-        <header class="topbar">
-            <div>
-                <h2>Attack Detection Centre</h2>
-                <p>View the attack categories monitored by RAVEN.</p>
-            </div>
-            <span class="system-status">System Online</span>
-        </header>
+    <div class="app-container">
 
-        <section class="stats-grid">
-            <div class="stat-card">
-                <p>Phishing Websites</p>
-                <h2>0</h2>
-            </div>
-            <div class="stat-card">
-                <p>Fake CAPTCHA</p>
-                <h2>0</h2>
-            </div>
-            <div class="stat-card">
-                <p>Fake Browser Updates</p>
-                <h2>0</h2>
-            </div>
-            <div class="stat-card">
-                <p>Suspicious Downloads</p>
-                <h2>0</h2>
-            </div>
-        </section>
+        <!-- Sidebar -->
+        <aside class="sidebar">
 
-        <section class="panel page-panel">
-            <h3>Detection Categories</h3>
+            <div class="brand">
+                <h1>RAVEN</h1>
+                <p>WEB PROTECTION SYSTEM</p>
+            </div>
 
-            <div class="info-row">
-                <span>Phishing and Credential Theft</span>
-                <strong>Monitoring planned</strong>
+            <nav>
+                <span class="nav-group">Overview</span>
+                <a href="../index.html" class="nav-link">Dashboard</a>
+                <a href="live-monitoring.html" class="nav-link">Live Monitoring</a>
+
+                <span class="nav-group">Threat Intelligence</span>
+                <a href="manual-scanner.html" class="nav-link">Manual Scanner</a>
+                <a href="attack-detection.html" class="nav-link active">Attack Detection</a>
+
+                <span class="nav-group">Operations</span>
+                <a href="website-blocking.html" class="nav-link">Website Blocking</a>
+                <a href="incident-management.html" class="nav-link">Incident Management</a>
+
+                <span class="nav-group">Administration</span>
+                <a href="protection-settings.html" class="nav-link">Protection Settings</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                RAVEN v1.0.0
             </div>
-            <div class="info-row">
-                <span>Fake CAPTCHA Attacks</span>
-                <strong>Monitoring planned</strong>
-            </div>
-            <div class="info-row">
-                <span>Fake Browser Update Scams</span>
-                <strong>Monitoring planned</strong>
-            </div>
-            <div class="info-row">
-                <span>Fake Virus Alerts</span>
-                <strong>Monitoring planned</strong>
-            </div>
-            <div class="info-row">
-                <span>Suspicious Redirects</span>
-                <strong>Monitoring planned</strong>
-            </div>
-            <div class="info-row">
-                <span>Fake Payment and OTP Collection</span>
-                <strong>Monitoring planned</strong>
-            </div>
-            <div class="info-row">
-                <span>Tech Support Scams</span>
-                <strong>Monitoring planned</strong>
-            </div>
-            <div class="info-row">
-                <span>Typosquatting and Lookalike Domains</span>
-                <strong>Monitoring planned</strong>
-            </div>
-        </section>
-    </main>
-</div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h2>Attack Detection Centre</h2>
+                    <p>View the attack categories monitored by RAVEN.</p>
+                </div>
+
+                <div class="topbar-actions">
+                    <label class="search-box">
+                        <span class="search-icon" aria-hidden="true">&#9906;</span>
+                        <input type="search" placeholder="Search categories" aria-label="Search categories" id="category-search">
+                    </label>
+
+                    <div class="system-status">
+                        <span class="status-indicator"></span>
+                        <span>System Online</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Statistics -->
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <p>Phishing Websites</p>
+                    <h2>0</h2>
+                    <span>Detected so far</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Fake CAPTCHA</p>
+                    <h2>0</h2>
+                    <span>Detected so far</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Fake Browser Updates</p>
+                    <h2>0</h2>
+                    <span>Detected so far</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Suspicious Downloads</p>
+                    <h2>0</h2>
+                    <span>Detected so far</span>
+                </div>
+
+            </section>
+
+            <!-- Detection Categories -->
+            <section class="panel page-panel">
+
+                <div class="panel-head">
+                    <h3>Detection Categories</h3>
+                    <span class="chip">8 categories</span>
+                </div>
+
+                <div class="info-grid" id="category-list">
+
+                    <div class="info-row">
+                        <span>Phishing and Credential Theft</span>
+                        <strong>Monitoring planned</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Fake CAPTCHA Attacks</span>
+                        <strong>Monitoring planned</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Fake Browser Update Scams</span>
+                        <strong>Monitoring planned</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Fake Virus Alerts</span>
+                        <strong>Monitoring planned</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Suspicious Redirects</span>
+                        <strong>Monitoring planned</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Fake Payment and OTP Collection</span>
+                        <strong>Monitoring planned</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Tech Support Scams</span>
+                        <strong>Monitoring planned</strong>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Typosquatting and Lookalike Domains</span>
+                        <strong>Monitoring planned</strong>
+                    </div>
+
+                </div>
+
+                <p class="empty-message" id="no-results" hidden>
+                    No categories match your search.
+                </p>
+
+            </section>
+
+            <footer class="main-footer">
+                RAVEN – Web Deception and Social Engineering Protection
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script>
+        // Simple category filter for the search box
+        const searchInput = document.getElementById("category-search");
+        const rows = document.querySelectorAll("#category-list .info-row");
+        const noResults = document.getElementById("no-results");
+
+        searchInput.addEventListener("input", () => {
+            const query = searchInput.value.trim().toLowerCase();
+            let visible = 0;
+
+            rows.forEach((row) => {
+                const match = row.textContent.toLowerCase().includes(query);
+                row.hidden = !match;
+                if (match) visible++;
+            });
+
+            noResults.hidden = visible !== 0;
+        });
+    </script>
+
 </body>
 </html>

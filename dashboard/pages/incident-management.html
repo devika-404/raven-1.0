@@ -1,87 +1,162 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RAVEN - Incident Management</title>
+    <title>RAVEN | Incident Management</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
+
 <body>
-<div class="app-container">
-    <aside class="sidebar">
-        <div class="brand">
-            <h1>RAVEN</h1>
-            <p>WEB PROTECTION</p>
-        </div>
-        <nav>
-            <a href="../index.html">Dashboard</a>
-            <a href="live-monitoring.html">Live Monitoring</a>
-            <a href="manual-scanner.html">Manual Scanner</a>
-            <a href="attack-detection.html">Attack Detection</a>
-            <a href="website-blocking.html">Website Blocking</a>
-            <a href="incident-management.html" class="active">Incident Management</a>
-            <a href="protection-settings.html">Protection Settings</a>
-        </nav>
-        <div class="sidebar-footer">
-            <p>RAVEN v1.0.0</p>
-            <p>Security System</p>
-        </div>
-    </aside>
 
-    <main class="main-content">
-        <header class="topbar">
-            <div>
-                <h2>Incident Management</h2>
-                <p>Review and manage recorded security incidents.</p>
-            </div>
-            <span class="system-status">System Online</span>
-        </header>
+    <div class="app-container">
 
-        <section class="stats-grid">
-            <div class="stat-card">
-                <p>Total Incidents</p>
-                <h2>0</h2>
-            </div>
-            <div class="stat-card">
-                <p>High Risk</p>
-                <h2>0</h2>
-            </div>
-            <div class="stat-card">
-                <p>Medium Risk</p>
-                <h2>0</h2>
-            </div>
-            <div class="stat-card">
-                <p>Low Risk</p>
-                <h2>0</h2>
-            </div>
-        </section>
+        <!-- Sidebar -->
+        <aside class="sidebar">
 
-        <section class="panel page-panel">
-            <h3>Security Incident Records</h3>
-
-            <div class="table-wrapper">
-                <table class="incident-table">
-                    <thead>
-                        <tr>
-                            <th>Incident ID</th>
-                            <th>Website</th>
-                            <th>Attack Type</th>
-                            <th>Risk Level</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td colspan="5" class="empty-cell">
-                                No security incidents recorded yet.
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+            <div class="brand">
+                <h1>RAVEN</h1>
+                <p>WEB PROTECTION SYSTEM</p>
             </div>
-        </section>
-    </main>
-</div>
+
+            <nav>
+                <span class="nav-group">Overview</span>
+                <a href="../index.html" class="nav-link">Dashboard</a>
+                <a href="live-monitoring.html" class="nav-link">Live Monitoring</a>
+
+                <span class="nav-group">Threat Intelligence</span>
+                <a href="manual-scanner.html" class="nav-link">Manual Scanner</a>
+                <a href="attack-detection.html" class="nav-link">Attack Detection</a>
+
+                <span class="nav-group">Operations</span>
+                <a href="website-blocking.html" class="nav-link">Website Blocking</a>
+                <a href="incident-management.html" class="nav-link active">Incident Management</a>
+
+                <span class="nav-group">Administration</span>
+                <a href="protection-settings.html" class="nav-link">Protection Settings</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                RAVEN v1.0.0
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h2>Incident Management</h2>
+                    <p>Review and manage recorded security incidents.</p>
+                </div>
+
+                <div class="topbar-actions">
+                    <label class="search-box">
+                        <span class="search-icon" aria-hidden="true">&#9906;</span>
+                        <input type="search" placeholder="Search incidents" aria-label="Search incidents" id="incident-search">
+                    </label>
+
+                    <div class="system-status">
+                        <span class="status-indicator"></span>
+                        <span>System Online</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Statistics -->
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <p>Total Incidents</p>
+                    <h2 id="total-incidents">0</h2>
+                    <span>All recorded incidents</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>High Risk</p>
+                    <h2 id="high-incidents">0</h2>
+                    <span>Needs attention first</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Medium Risk</p>
+                    <h2 id="medium-incidents">0</h2>
+                    <span>Review when possible</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Low Risk</p>
+                    <h2 id="low-incidents">0</h2>
+                    <span>Informational</span>
+                </div>
+
+            </section>
+
+            <!-- Incident records -->
+            <section class="panel page-panel">
+
+                <div class="panel-head">
+                    <h3>Security Incident Records</h3>
+                    <span class="chip" id="incident-chip">0 incidents</span>
+                </div>
+
+                <div class="table-scroll">
+                    <table class="data-table incident-table">
+                        <thead>
+                            <tr>
+                                <th>Incident ID</th>
+                                <th>Website</th>
+                                <th>Attack Type</th>
+                                <th>Risk Level</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="incident-body">
+                            <tr class="empty-row">
+                                <td colspan="5" class="empty-cell">
+                                    No security incidents recorded yet.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!--
+                    Example of a row to render from JS:
+
+                    <tr>
+                        <td><span class="incident-id">INC-0001</span></td>
+                        <td>example-site.com</td>
+                        <td>Phishing</td>
+                        <td><span class="risk-pill high">High</span></td>
+                        <td><span class="status-pill open">Open</span></td>
+                    </tr>
+                -->
+
+            </section>
+
+            <footer class="main-footer">
+                RAVEN – Web Deception and Social Engineering Protection
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script>
+        // Filter incident rows with the search box
+        const searchInput = document.getElementById("incident-search");
+        const tableBody = document.getElementById("incident-body");
+
+        searchInput.addEventListener("input", () => {
+            const query = searchInput.value.trim().toLowerCase();
+
+            tableBody.querySelectorAll("tr:not(.empty-row)").forEach((row) => {
+                row.hidden = !row.textContent.toLowerCase().includes(query);
+            });
+        });
+    </script>
+
 </body>
 </html>

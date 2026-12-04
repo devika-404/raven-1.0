@@ -1,0 +1,47 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAVEN Web Protection</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <header>
+            <h1>RAVEN</h1>
+            <p>Web Protection System</p>
+        </header>
+
+        <section class="status-card">
+            <span class="status-dot"></span>
+            <div>
+                <h3 id="status">Protection Disabled</h3>
+                <p id="status-description">Initial development mode</p>
+            </div>
+        </section>
+
+        <section class="page-card">
+            <h3>Current Website</h3>
+            <p id="page-title">Not checked yet</p>
+            <p id="page-domain">-</p>
+        </section>
+
+        <button id="check-button">
+            Check Current Page
+        </button>
+
+        <p id="message"></p>
+
+        <footer>
+            RAVEN Web Protection v1.0.0
+        </footer>
+
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>

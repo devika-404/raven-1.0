@@ -1,30 +1,48 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    console.log("RAVEN Dashboard loaded successfully.");
+    const API_URL = "http://127.0.0.1:8000";
 
-    // Initial dashboard values.
-    // These will be replaced with API data during integration.
+    // Backend status elements
+    const statusText = document.getElementById("backend-status");
+    const statusIndicator = document.getElementById("backend-indicator");
 
-    const dashboardData = {
-        threats: 0,
-        blockedWebsites: 0,
-        incidents: 0,
-        protectionEnabled: false
-    };
+    // Check FastAPI connection
+    async function checkBackend() {
 
-    document.getElementById("threat-count").textContent =
-        dashboardData.threats;
+        try {
 
-    document.getElementById("blocked-count").textContent =
-        dashboardData.blockedWebsites;
+            const response = await fetch(`${API_URL}/api/health`);
 
-    document.getElementById("incident-count").textContent =
-        dashboardData.incidents;
+            if (!response.ok) {
+                throw new Error("Backend connection failed");
+            }
 
-    document.getElementById("protection-value").textContent =
-        dashboardData.protectionEnabled ? "ON" : "OFF";
+            const data = await response.json();
 
-    console.log("Dashboard initialised:", dashboardData);
+            statusText.textContent = "Backend Online";
+            statusText.style.color = "#22c55e";
+
+            statusIndicator.style.background = "#22c55e";
+
+            console.log("RAVEN Backend Connected:", data);
+
+        } catch (error) {
+
+            statusText.textContent = "Backend Offline";
+            statusText.style.color = "#ef4444";
+
+            statusIndicator.style.background = "#ef4444";
+
+            console.error("RAVEN Backend Error:", error);
+
+        }
+    }
+
+    // Initial connection check
+    checkBackend();
+
+    // Check again every 10 seconds
+    setInterval(checkBackend, 10000);
 
 });

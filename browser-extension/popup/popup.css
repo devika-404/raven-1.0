@@ -1,0 +1,94 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    width: 340px;
+    font-family: Arial, sans-serif;
+    background: #101827;
+    color: #ffffff;
+}
+
+.container {
+    padding: 20px;
+}
+
+header {
+    margin-bottom: 22px;
+}
+
+header h1 {
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: #38bdf8;
+}
+
+header p {
+    color: #aab6c5;
+    font-size: 12px;
+}
+
+.status-card,
+.page-card {
+    background: #1e293b;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.status-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.status-dot {
+    width: 11px;
+    height: 11px;
+    background: #f59e0b;
+    border-radius: 50%;
+}
+
+.status-card h3,
+.page-card h3 {
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.status-card p,
+.page-card p {
+    font-size: 12px;
+    color: #aab6c5;
+    overflow-wrap: anywhere;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 7px;
+    background: #0284c7;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0369a1;
+}
+
+#message {
+    font-size: 12px;
+    color: #38bdf8;
+    margin-top: 12px;
+}
+
+footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 10px;
+    margin-top: 20px;
+}
