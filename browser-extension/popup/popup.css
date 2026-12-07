@@ -1,3 +1,20 @@
+:root {
+    --bg-deep: #010b0b;
+    --bg-mid: #03211f;
+    --teal-glow: #19e0c0;
+    --teal: #12b89e;
+    --teal-dark: #0a6b60;
+
+    --glass: linear-gradient(160deg, rgba(14, 58, 54, 0.55), rgba(3, 20, 20, 0.7));
+    --glass-border: rgba(80, 220, 200, 0.18);
+
+    --text: #e6f7f4;
+    --text-dim: #7fa7a1;
+    --text-faint: #4e726d;
+
+    --ok: #3de3a0;
+    --warning: #f5b84b;
+}
 
 * {
     margin: 0;
@@ -7,88 +24,155 @@
 
 body {
     width: 340px;
-    font-family: Arial, sans-serif;
-    background: #101827;
-    color: #ffffff;
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    color: var(--text);
+    background:
+        radial-gradient(320px 200px at 10% 0%, rgba(18, 184, 158, 0.22), transparent 70%),
+        radial-gradient(300px 260px at 100% 100%, rgba(10, 107, 96, 0.3), transparent 70%),
+        linear-gradient(160deg, var(--bg-mid), var(--bg-deep) 75%);
 }
 
 .container {
     padding: 20px;
 }
 
+/* ---------- Header ---------- */
+
 header {
-    margin-bottom: 22px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--glass-border);
 }
 
 header h1 {
-    font-size: 28px;
-    letter-spacing: 3px;
-    color: #38bdf8;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    background: linear-gradient(90deg, #ffffff, var(--teal-glow));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
 }
 
 header p {
-    color: #aab6c5;
-    font-size: 12px;
+    margin-top: 5px;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    color: var(--text-faint);
 }
+
+/* ---------- Cards ---------- */
 
 .status-card,
 .page-card {
-    background: #1e293b;
-    border-radius: 10px;
-    padding: 15px;
-    margin-bottom: 15px;
+    padding: 16px;
+    margin-bottom: 14px;
+    border-radius: 16px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
 }
 
 .status-card {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
+    background:
+        radial-gradient(260px 80px at 0% 50%, rgba(25, 224, 192, 0.12), transparent 70%),
+        var(--glass);
 }
 
 .status-dot {
+    flex-shrink: 0;
     width: 11px;
     height: 11px;
-    background: #f59e0b;
     border-radius: 50%;
+    background: var(--warning);
+    box-shadow: 0 0 10px var(--warning);
+}
+
+.status-dot.on {
+    background: var(--ok);
+    box-shadow: 0 0 10px var(--ok);
 }
 
 .status-card h3,
 .page-card h3 {
-    font-size: 14px;
     margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
 }
 
 .status-card p,
 .page-card p {
     font-size: 12px;
-    color: #aab6c5;
+    line-height: 1.5;
+    color: var(--text-dim);
     overflow-wrap: anywhere;
 }
 
+#page-domain {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 3px 10px;
+    font-size: 11.5px;
+    color: var(--teal-glow);
+    border-radius: 999px;
+    border: 1px solid rgba(25, 224, 192, 0.3);
+    background: rgba(25, 224, 192, 0.1);
+}
+
+/* ---------- Button ---------- */
+
 button {
     width: 100%;
-    padding: 12px;
-    border: none;
-    border-radius: 7px;
-    background: #0284c7;
-    color: white;
-    font-weight: bold;
+    padding: 13px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #02110f;
     cursor: pointer;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(90deg, var(--teal-glow), var(--teal));
+    box-shadow: 0 0 20px rgba(25, 224, 192, 0.25);
+    transition: box-shadow 0.2s, transform 0.15s;
 }
 
 button:hover {
-    background: #0369a1;
+    box-shadow: 0 0 28px rgba(25, 224, 192, 0.45);
 }
 
+button:active {
+    transform: translateY(1px);
+}
+
+button:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+}
+
+/* ---------- Message + footer ---------- */
+
 #message {
-    font-size: 12px;
-    color: #38bdf8;
     margin-top: 12px;
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+    color: var(--teal-glow);
+    border-radius: 10px;
+    border: 1px dashed rgba(80, 220, 200, 0.25);
+    background: rgba(0, 0, 0, 0.3);
+}
+
+#message:empty {
+    display: none;
 }
 
 footer {
+    margin-top: 18px;
     text-align: center;
-    color: #64748b;
     font-size: 10px;
-    margin-top: 20px;
+    color: var(--text-faint);
 }

@@ -1,7 +1,7 @@
-
 document.addEventListener("DOMContentLoaded", async () => {
 
     const statusElement = document.getElementById("status");
+    const statusDot = document.getElementById("status-dot"); // new
     const descriptionElement =
         document.getElementById("status-description");
 
@@ -29,6 +29,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             descriptionElement.textContent = enabled
                 ? "Protection setting is enabled"
                 : "Initial development mode";
+
+            statusDot.classList.toggle("on", enabled); // new
         }
     );
 
