@@ -1,6 +1,7 @@
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
+from sqlalchemy.orm import sessionmaker
 
 from app.config import (
     DATABASE_HOST,
@@ -10,7 +11,6 @@ from app.config import (
     DATABASE_NAME
 )
 
-# Build the database connection URL safely
 database_url = URL.create(
     drivername="mysql+pymysql",
     username=DATABASE_USER,
@@ -21,12 +21,25 @@ database_url = URL.create(
     query={"charset": "utf8mb4"}
 )
 
-# Create the database engine
 engine = create_engine(
     database_url,
     pool_pre_ping=True,
     echo=False
 )
+
+SessionLocal = sessionmaker(
+    autocommit=False,
+    autoflush=False,
+    bind=engine
+)
+
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
 
 
 def test_database_connection():
