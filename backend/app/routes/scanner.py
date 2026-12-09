@@ -1,72 +1,219 @@
 
-from fastapi import APIRouter, Depends, HTTPException
+import ipaddress
+import json
+import re
+from urllib.parse import urlparse
+
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, HttpUrl
 from sqlalchemy.orm import Session
-from urllib.parse import urlparse
-import re
-from datetime import datetime, timezone
 
 from app.database import get_db
 from app.models.scan import Scan
 from app.security.auth import get_current_user
-import json
 
-router = APIRouter(prefix="/api/scanner", tags=["Website Scanner"])
+
+router = APIRouter(
+    prefix="/api/scanner",
+    tags=["Website Scanner"]
+)
 
 
 class ScanRequest(BaseModel):
     website_url: HttpUrl
 
 
+# Known URL-shortening services
+SHORTENER_DOMAINS = {
+    "bit.ly",
+    "tinyurl.com",
+    "t.co",
+    "is.gd",
+    "ow.ly",
+    "buff.ly",
+    "cutt.ly",
+    "shorturl.at",
+    "rb.gy",
+    "rebrand.ly"
+}
+
+# Words commonly found in phishing-related URL paths.
+# Their presence alone does not prove a website is malicious.
+SUSPICIOUS_KEYWORDS = {
+    "login",
+    "verify",
+    "account",
+    "secure",
+    "update",
+    "password",
+    "banking",
+    "confirm",
+    "signin",
+    "wallet",
+    "payment"
+}
+
+
 def analyze_website(url: str):
+
     parsed = urlparse(url)
-    hostname = parsed.hostname or ""
+    hostname = (parsed.hostname or "").lower()
+
     findings = []
     score = 0
+    checks = []
 
-    # Check HTTPS
+    def add_finding(name, points, description):
+        nonlocal score
+
+        score += points
+
+        findings.append({
+            "check": name,
+            "points": points,
+            "description": description
+        })
+
+    # 1. HTTPS check
     if parsed.scheme != "https":
-        score += 20
-        findings.append("Website does not use HTTPS.")
+        add_finding(
+            "HTTPS",
+            20,
+            "Website does not use HTTPS encryption."
+        )
+    else:
+        checks.append("Website uses HTTPS.")
 
-    # Check for IP address instead of domain
-    if re.match(r"^\d{1,3}(\.\d{1,3}){3}$", hostname):
-        score += 25
-        findings.append("Website uses an IP address instead of a domain name.")
+    # 2. IP address check
+    try:
+        ipaddress.ip_address(hostname)
 
-    # Check suspicious URL patterns
-    suspicious_words = [
-        "login", "verify", "account", "secure",
-        "update", "password", "banking", "confirm"
-    ]
+        add_finding(
+            "IP Address",
+            25,
+            "Website uses an IP address instead of a domain name."
+        )
 
-    if any(word in url.lower() for word in suspicious_words):
-        score += 15
-        findings.append("URL contains words commonly used in deceptive links.")
+    except ValueError:
+        checks.append("No direct IP address detected.")
 
-    # Check for @ symbol
-    if "@" in url:
-        score += 25
-        findings.append("URL contains an unusual @ symbol.")
+    # 3. URL credentials check
+    if parsed.username is not None or parsed.password is not None:
+        add_finding(
+            "Embedded Credentials",
+            25,
+            "URL contains embedded username or password information."
+        )
+    else:
+        checks.append("No embedded credentials detected.")
 
-    # Check for excessive subdomains
-    if len(hostname.split(".")) > 4:
-        score += 15
-        findings.append("Website contains an unusually long subdomain structure.")
+    # 4. URL shortener check
+    if hostname in SHORTENER_DOMAINS:
+        add_finding(
+            "URL Shortener",
+            20,
+            "Website uses a known URL-shortening service, hiding the final destination."
+        )
+    else:
+        checks.append("No known URL shortener detected.")
 
+    # 5. Punycode domain check
+    if any(label.startswith("xn--") for label in hostname.split(".")):
+        add_finding(
+            "Punycode Domain",
+            20,
+            "Domain contains an encoded internationalized label that may require closer inspection."
+        )
+    else:
+        checks.append("No punycode domain detected.")
+
+    # 6. Suspicious keywords in path and query
+    path_and_query = (
+        parsed.path + " " + parsed.query
+    ).lower()
+
+    matched_keywords = sorted({
+        word
+        for word in SUSPICIOUS_KEYWORDS
+        if re.search(rf"(?<![a-z0-9]){re.escape(word)}(?![a-z0-9])", path_and_query)
+    })
+
+    if len(matched_keywords) >= 2:
+        add_finding(
+            "Suspicious Keywords",
+            15,
+            "URL path or query contains multiple sensitive keywords: "
+            + ", ".join(matched_keywords)
+        )
+    elif len(matched_keywords) == 1:
+        add_finding(
+            "Suspicious Keyword",
+            5,
+            "URL contains a potentially sensitive keyword: "
+            + matched_keywords[0]
+        )
+    else:
+        checks.append("No suspicious keywords detected in the URL path or query.")
+
+    # 7. Excessive subdomains
+    labels = hostname.split(".")
+
+    if len(labels) > 4:
+        add_finding(
+            "Subdomain Structure",
+            15,
+            "Domain contains an unusually large number of subdomain labels."
+        )
+    else:
+        checks.append("No excessive subdomain structure detected.")
+
+    # 8. Unusual port
+    if parsed.port is not None and parsed.port not in (80, 443):
+        add_finding(
+            "Unusual Port",
+            10,
+            f"Website uses a non-standard web port: {parsed.port}."
+        )
+    else:
+        checks.append("No unusual web port detected.")
+
+    # Final score
     score = min(score, 100)
 
     if score >= 60:
         risk_level = "High"
+        recommendation = (
+            "Avoid visiting this website or entering sensitive information. "
+            "Verify its authenticity through an independent source."
+        )
+
     elif score >= 30:
         risk_level = "Medium"
+        recommendation = (
+            "Exercise caution. Verify the website address and its legitimacy "
+            "before entering personal information."
+        )
+
     else:
         risk_level = "Low"
+        recommendation = (
+            "No major suspicious URL indicators were detected. "
+            "Continue to use normal browsing precautions."
+        )
+
+    if not findings:
+        findings.append({
+            "check": "No Major Indicators",
+            "points": 0,
+            "description": "No suspicious URL patterns were identified by the current rules."
+        })
 
     return {
         "risk_score": score,
         "risk_level": risk_level,
-        "findings": findings
+        "findings": findings,
+        "checks_passed": checks,
+        "recommendation": recommendation
     }
 
 
@@ -76,6 +223,7 @@ def scan_website(
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user)
 ):
+
     website_url = str(request.website_url)
 
     result = analyze_website(website_url)
@@ -85,7 +233,7 @@ def scan_website(
         website_url=website_url,
         risk_level=result["risk_level"],
         risk_score=result["risk_score"],
-        status="scanned",
+        status="completed",
         findings=json.dumps(result["findings"])
     )
 
@@ -100,5 +248,43 @@ def scan_website(
         "risk_level": result["risk_level"],
         "risk_score": result["risk_score"],
         "findings": result["findings"],
+        "checks_passed": result["checks_passed"],
+        "recommendation": result["recommendation"],
         "scanned_at": scan_record.scanned_at
+    }
+
+@router.get("/history")
+def get_scan_history(
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user)
+):
+    scans = (
+        db.query(Scan)
+        .filter(Scan.user_id == current_user.id)
+        .order_by(Scan.scanned_at.desc())
+        .limit(50)
+        .all()
+    )
+
+    history = []
+
+    for scan in scans:
+        try:
+            findings = json.loads(scan.findings) if scan.findings else []
+        except (json.JSONDecodeError, TypeError):
+            findings = []
+
+        history.append({
+            "scan_id": scan.id,
+            "website_url": scan.website_url,
+            "risk_level": scan.risk_level,
+            "risk_score": scan.risk_score,
+            "status": scan.status,
+            "findings": findings,
+            "scanned_at": scan.scanned_at
+        })
+
+    return {
+        "total_scans": len(history),
+        "history": history
     }

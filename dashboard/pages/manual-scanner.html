@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,141 +9,195 @@
 </head>
 
 <body>
+<div class="app-container">
 
-    <div class="app-container">
+    <aside class="sidebar">
+        <div class="brand">
+            <h1>RAVEN</h1>
+            <p>WEB PROTECTION SYSTEM</p>
+        </div>
 
-        <!-- Sidebar -->
-        <aside class="sidebar">
+        <nav>
+            <span class="nav-group">Overview</span>
+            <a href="../index.html" class="nav-link">Dashboard</a>
+            <a href="live-monitoring.html" class="nav-link">Live Monitoring</a>
 
-            <div class="brand">
-                <h1>RAVEN</h1>
-                <p>WEB PROTECTION SYSTEM</p>
+            <span class="nav-group">Threat Intelligence</span>
+            <a href="manual-scanner.html" class="nav-link active">Manual Scanner</a>
+            <a href="attack-detection.html" class="nav-link">Attack Detection</a>
+
+            <span class="nav-group">Operations</span>
+            <a href="website-blocking.html" class="nav-link">Website Blocking</a>
+            <a href="incident-management.html" class="nav-link">Incident Management</a>
+
+            <span class="nav-group">Administration</span>
+            <a href="protection-settings.html" class="nav-link">Protection Settings</a>
+        </nav>
+
+        <div class="sidebar-footer">RAVEN v1.0.0</div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h2>Manual Website Scanner</h2>
+                <p>Analyse website URLs for suspicious characteristics.</p>
             </div>
 
-            <nav>
-                <span class="nav-group">Overview</span>
-                <a href="../index.html" class="nav-link">Dashboard</a>
-                <a href="live-monitoring.html" class="nav-link">Live Monitoring</a>
+            <div class="topbar-actions">
+                <div class="system-status">
+                    <span class="status-indicator"></span>
+                    <span>System Online</span>
+                </div>
+            </div>
+        </header>
 
-                <span class="nav-group">Threat Intelligence</span>
-                <a href="manual-scanner.html" class="nav-link active">Manual Scanner</a>
-                <a href="attack-detection.html" class="nav-link">Attack Detection</a>
-
-                <span class="nav-group">Operations</span>
-                <a href="website-blocking.html" class="nav-link">Website Blocking</a>
-                <a href="incident-management.html" class="nav-link">Incident Management</a>
-
-                <span class="nav-group">Administration</span>
-                <a href="protection-settings.html" class="nav-link">Protection Settings</a>
-            </nav>
-
-            <div class="sidebar-footer">
-                RAVEN v1.0.0
+        <!-- Scanner form -->
+        <section class="panel page-panel">
+            <div class="panel-head">
+                <h3>Scan a Website</h3>
+                <span class="chip">Manual scan</span>
             </div>
 
-        </aside>
+            <p class="description">
+                Enter a website URL to perform a RAVEN security analysis.
+            </p>
 
-        <!-- Main Content -->
-        <main class="main-content">
+            <form id="manualScanForm" class="scan-form">
 
-            <header class="topbar">
-                <div>
-                    <h2>Manual Website Scanner</h2>
-                    <p>Check a website for suspicious characteristics.</p>
+                <label for="websiteUrl">Website URL</label>
+
+                <div class="scan-controls">
+                    <input
+                        type="url"
+                        id="websiteUrl"
+                        placeholder="https://example.com"
+                        required
+                    >
+
+                    <button
+                        type="submit"
+                        id="scanButton"
+                        class="action-button"
+                    >
+                        Scan Website
+                    </button>
+                </div>
+            </form>
+
+            <p
+                id="scanMessage"
+                class="empty-message"
+                aria-live="polite"
+            >
+                Enter a URL to begin scanning.
+            </p>
+        </section>
+
+        <!-- Results -->
+        <section class="panel page-panel" id="scanResults" hidden>
+
+            <div class="panel-head">
+                <h3>Security Analysis Results</h3>
+                <span class="chip">Scan completed</span>
+            </div>
+
+            <div class="info-grid info-stack">
+
+                <div class="info-row">
+                    <span>Website</span>
+                    <strong id="resultUrl" class="plain">-</strong>
                 </div>
 
-                <div class="topbar-actions">
-                    <div class="system-status">
-                        <span class="status-indicator"></span>
-                        <span>System Online</span>
-                    </div>
-                </div>
-            </header>
-
-            <!-- Scan form -->
-            <section class="panel page-panel">
-
-                <div class="panel-head">
-                    <h3>Scan a Website</h3>
-                    <span class="chip">Manual scan</span>
+                <div class="info-row">
+                    <span>Risk Level</span>
+                    <strong id="resultRisk">-</strong>
                 </div>
 
-                <p class="description">
-                    Enter a website address to request a RAVEN security analysis.
-                </p>
-
-                <form id="scan-form" class="scan-form">
-                    <label for="website-url">Website URL</label>
-
-                    <div class="scan-controls">
-                        <input
-                            type="url"
-                            id="website-url"
-                            placeholder="https://example.com"
-                            required
-                        >
-                        <button type="submit" class="action-button">
-                            Scan Website
-                        </button>
-                    </div>
-                </form>
-
-                <p id="scan-message" class="empty-message">
-                    No scan has been performed yet.
-                </p>
-
-            </section>
-
-            <!-- Scan result -->
-            <section class="panel page-panel">
-
-                <div class="panel-head">
-                    <h3>Scan Result</h3>
+                <div class="info-row">
+                    <span>Risk Score</span>
+                    <strong id="resultScore">-</strong>
                 </div>
 
-                <div class="info-grid info-stack">
-
-                    <div class="info-row">
-                        <span>Website</span>
-                        <strong class="plain" id="scanned-website">Not scanned</strong>
-                    </div>
-
-                    <div class="info-row">
-                        <span>Risk Level</span>
-                        <strong id="risk-level">Not available</strong>
-                    </div>
-
-                    <div class="info-row">
-                        <span>Scan Status</span>
-                        <strong id="scan-status">Waiting for scan</strong>
-                    </div>
-
+                <div class="info-row">
+                    <span>Scan ID</span>
+                    <strong id="resultScanId">-</strong>
                 </div>
 
-            </section>
+                <div class="info-row">
+                    <span>Scanned At</span>
+                    <strong id="resultScannedAt">-</strong>
+                </div>
 
-            <footer class="main-footer">
-                RAVEN – Web Deception and Social Engineering Protection
-            </footer>
+            </div>
 
-        </main>
+            <div class="panel-head">
+                <h3>Detection Findings</h3>
+            </div>
 
+            <ul id="resultFindings"></ul>
+
+            <div class="panel-head">
+                <h3>Security Checks Passed</h3>
+            </div>
+
+            <ul id="resultChecks"></ul>
+
+            <div class="panel-head">
+                <h3>Security Recommendation</h3>
+            </div>
+
+            <p id="resultRecommendation" class="description">
+                No recommendation available.
+            </p>
+
+        </section>
+
+
+<!-- Scan History -->
+<section class="panel page-panel">
+
+    <div class="panel-head">
+        <h3>Recent Scan History</h3>
+        <button type="button" id="refreshHistory" class="action-button">
+            Refresh History
+        </button>
     </div>
 
-    <script>
-        document.getElementById("scan-form").addEventListener("submit", function (event) {
-            event.preventDefault();
+    <p id="historyMessage" class="empty-message">
+        Loading scan history...
+    </p>
 
-            const url = document.getElementById("website-url").value;
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Website</th>
+                    <th>Risk Level</th>
+                    <th>Score</th>
+                    <th>Status</th>
+                    <th>Scanned At</th>
+                </tr>
+            </thead>
 
-            document.getElementById("scanned-website").textContent = url;
-            document.getElementById("risk-level").textContent = "Pending analysis";
-            document.getElementById("scan-status").textContent = "Request not connected to backend";
-            document.getElementById("scan-message").textContent =
-                "The interface is working. Connect the scanner API to perform an actual security scan.";
-        });
-    </script>
-    <script src="../js/auth-guard.js"></script>
+            <tbody id="scanHistoryBody">
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+
+        <footer class="main-footer">
+            RAVEN – Web Deception and Social Engineering Protection
+        </footer>
+
+    </main>
+</div>
+
+<script src="../js/manual-scanner.js"></script>
+<script src="../js/auth-guard.js"></script>
 
 </body>
 </html>
