@@ -1,0 +1,384 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RAVEN | Create Account</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #031512;
+            font-family: Arial, sans-serif;
+        }
+
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 440px;
+            padding: 38px;
+            border: 1px solid rgba(25, 240, 200, .2);
+            border-radius: 18px;
+            background: #09231e;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, .35);
+        }
+
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .auth-logo h1 {
+            color: #19f0c8;
+            font-size: 34px;
+            letter-spacing: 6px;
+            margin: 0 0 10px;
+        }
+
+        .auth-logo p {
+            color: #9ab7ae;
+            font-size: 13px;
+            margin: 6px 0;
+        }
+
+        .auth-logo .subtitle {
+            color: #d4e8e1;
+            font-size: 15px;
+            margin-top: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 19px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #d4e8e1;
+            font-size: 14px;
+            margin-bottom: 9px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #28534a;
+            border-radius: 8px;
+            background: #031512;
+            color: #ffffff;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #19f0c8;
+            box-shadow: 0 0 0 2px rgba(25, 240, 200, .08);
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 48px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            top: 50%;
+            right: 13px;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #19f0c8;
+            cursor: pointer;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .toggle-password svg {
+            width: 21px;
+            height: 21px;
+        }
+
+        .toggle-password:hover {
+            color: #ffffff;
+        }
+
+        .password-hint {
+            color: #78978d;
+            font-size: 11px;
+            margin-top: 7px;
+        }
+
+        .auth-button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 8px;
+            background: #19f0c8;
+            color: #031512;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .auth-button:hover {
+            background: #12d9b3;
+            transform: translateY(-1px);
+        }
+
+        .auth-button:disabled {
+            opacity: .6;
+            cursor: wait;
+            transform: none;
+        }
+
+        .auth-message {
+            text-align: center;
+            margin-top: 17px;
+            font-size: 13px;
+            line-height: 1.5;
+            min-height: 20px;
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #9ab7ae;
+            font-size: 14px;
+        }
+
+        .auth-footer a {
+            color: #19f0c8;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 480px) {
+            .auth-card {
+                padding: 27px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="auth-container">
+
+        <section class="auth-card">
+
+            <div class="auth-logo">
+                <h1>RAVEN</h1>
+                <p>WEB PROTECTION SYSTEM</p>
+                <p class="subtitle">Create Your Security Account</p>
+            </div>
+
+            <form id="registerForm">
+
+                <!-- Full Name -->
+                <div class="form-group">
+                    <label for="full_name">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="full_name"
+                        name="full_name"
+                        placeholder="Enter your full name"
+                        minlength="2"
+                        maxlength="100"
+                        autocomplete="name"
+                        required
+                    >
+                </div>
+
+                <!-- Email -->
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email address"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <label for="password">Password</label>
+
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            minlength="8"
+                            maxlength="128"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            data-target="password"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >
+                            <svg viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round"
+                                 aria-hidden="true">
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <p class="password-hint">
+                        Password must contain at least 8 characters.
+                    </p>
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="confirmPassword"
+                            name="confirmPassword"
+                            placeholder="Re-enter your password"
+                            minlength="8"
+                            maxlength="128"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            data-target="confirmPassword"
+                            aria-label="Show confirm password"
+                            aria-pressed="false"
+                        >
+                            <svg viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round"
+                                 aria-hidden="true">
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <button
+                    type="submit"
+                    class="auth-button"
+                    id="registerButton"
+                >
+                    Create Account
+                </button>
+
+                <div
+                    id="authMessage"
+                    class="auth-message"
+                    role="status"
+                    aria-live="polite"
+                ></div>
+
+            </form>
+
+            <div class="auth-footer">
+                Already have an account?
+                <a href="login.html">Sign In</a>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="js/auth.js"></script>
+
+    <script>
+        // Password show/hide functionality
+        document.querySelectorAll(".toggle-password").forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                const targetId = button.dataset.target;
+                const passwordInput = document.getElementById(targetId);
+
+                const isHidden = passwordInput.type === "password";
+
+                passwordInput.type = isHidden ? "text" : "password";
+
+                button.setAttribute(
+                    "aria-label",
+                    isHidden ? "Hide password" : "Show password"
+                );
+
+                button.setAttribute(
+                    "aria-pressed",
+                    String(isHidden)
+                );
+
+                // Change eye icon
+                button.innerHTML = isHidden
+                    ? `<svg viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round"
+                            aria-hidden="true">
+                            <path d="M3 3l18 18"/>
+                            <path d="M10.6 10.6a2 2 0 002.8 2.8"/>
+                            <path d="M9.9 5.2A10.8 10.8 0 0112 5
+                            c6.4 0 10 7 10 7a15.8 15.8 0 01-4 4.8"/>
+                            <path d="M6.2 6.2C3.5 8 2 12 2 12
+                            s3.6 7 10 7c1.5 0 2.8-.4 4-1"/>
+                        </svg>`
+                    : `<svg viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round"
+                            aria-hidden="true">
+                            <path d="M2 12s3.6-7 10-7 10 7 10 7
+                            -3.6 7-10 7-10-7-10-7z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>`;
+            });
+
+        });
+    </script>
+
+</body>
+</html>

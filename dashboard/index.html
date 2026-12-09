@@ -1,11 +1,89 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>RAVEN | Security Dashboard</title>
+
+    <!-- Authentication Protection -->
+    <script src="js/auth-guard.js"></script>
+
+    <!-- Main Stylesheet -->
     <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logout-button {
+            padding: 10px 20px;
+            border: 1px solid #19f0c8;
+            border-radius: 8px;
+            background: transparent;
+            color: #19f0c8;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s ease;
+        }
+
+        .logout-button:hover {
+            background: #19f0c8;
+            color: #031512;
+        }
+
+        .recent-scans {
+            margin-top: 25px;
+            overflow-x: auto;
+        }
+
+        .recent-scans table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        .recent-scans th,
+        .recent-scans td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .recent-scans th {
+            color: #19f0c8;
+        }
+
+        .recent-scans td {
+            color: #d1d5db;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .topbar-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -22,12 +100,30 @@
 
             <nav>
                 <a href="index.html" class="nav-link active">Dashboard</a>
-                <a href="pages/live-monitoring.html" class="nav-link">Live Monitoring</a>
-                <a href="pages/manual-scanner.html" class="nav-link">Manual Scanner</a>
-                <a href="pages/attack-detection.html" class="nav-link">Attack Detection</a>
-                <a href="pages/website-blocking.html" class="nav-link">Website Blocking</a>
-                <a href="pages/incident-management.html" class="nav-link">Incident Management</a>
-                <a href="pages/protection-settings.html" class="nav-link">Protection Settings</a>
+
+                <a href="pages/live-monitoring.html" class="nav-link">
+                    Live Monitoring
+                </a>
+
+                <a href="pages/manual-scanner.html" class="nav-link">
+                    Manual Scanner
+                </a>
+
+                <a href="pages/attack-detection.html" class="nav-link">
+                    Attack Detection
+                </a>
+
+                <a href="pages/website-blocking.html" class="nav-link">
+                    Website Blocking
+                </a>
+
+                <a href="pages/incident-management.html" class="nav-link">
+                    Incident Management
+                </a>
+
+                <a href="pages/protection-settings.html" class="nav-link">
+                    Protection Settings
+                </a>
             </nav>
 
             <div class="sidebar-footer">
@@ -36,66 +132,89 @@
 
         </aside>
 
+
         <!-- Main Content -->
         <main class="main-content">
 
+            <!-- Topbar -->
             <header class="topbar">
+
                 <div>
                     <h2>Security Dashboard</h2>
                     <p>Monitor your browser security activities.</p>
                 </div>
 
-                <div class="system-status">
-                    <span class="status-indicator"></span>
-                    <span>System Online</span>
+                <div class="topbar-actions">
+
+                    <div class="system-status">
+                        <span class="status-indicator"></span>
+                        <span>System Online</span>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="logout-button"
+                        id="logoutButton">
+                        ↪ Logout
+                    </button>
+
                 </div>
+
             </header>
+
 
             <!-- Protection Status -->
             <section class="protection-banner">
+
                 <div>
                     <h3>Browser Protection</h3>
+
                     <p id="protection-status">
                         Extension connected in development mode
                     </p>
                 </div>
 
                 <span class="status-label">NOT ACTIVE</span>
+
             </section>
 
-            <!-- Statistics -->
+
+            <!-- Dashboard Statistics -->
             <section class="stats-grid">
 
                 <div class="stat-card">
+                    <p>Total Scans</p>
+                    <h2 id="totalScans">0</h2>
+                    <span>Total website scans performed</span>
+                </div>
+
+                <div class="stat-card">
                     <p>Total Detected Threats</p>
-                    <h2 id="threat-count">0</h2>
+                    <h2 id="totalThreats">0</h2>
                     <span>Recorded security detections</span>
                 </div>
 
                 <div class="stat-card">
+                    <p>High-Risk Scans</p>
+                    <h2 id="highRiskScans">0</h2>
+                    <span>Scans identified as high risk</span>
+                </div>
+
+                <div class="stat-card">
                     <p>Blocked Websites</p>
-                    <h2 id="blocked-count">0</h2>
-                    <span>Websites on the blocklist</span>
-                </div>
-
-                <div class="stat-card">
-                    <p>Security Incidents</p>
-                    <h2 id="incident-count">0</h2>
-                    <span>Recorded incidents</span>
-                </div>
-
-                <div class="stat-card">
-                    <p>Protection Status</p>
-                    <h2 id="protection-value">OFF</h2>
-                    <span>Current extension setting</span>
+                    <h2 id="blockedWebsites">0</h2>
+                    <span>Websites recorded as blocked</span>
                 </div>
 
             </section>
 
+
             <!-- Lower Content -->
             <section class="content-grid">
 
+                <!-- Threat Categories -->
                 <div class="panel">
+
                     <h3>Threat Categories</h3>
 
                     <div class="category-row">
@@ -122,20 +241,61 @@
                         <span>Malicious Redirects</span>
                         <strong>0</strong>
                     </div>
+
                 </div>
 
+
+                <!-- Recent Security Incidents -->
                 <div class="panel">
+
                     <h3>Recent Security Incidents</h3>
 
                     <div id="incident-list">
+
                         <p class="empty-message">
                             No security incidents recorded yet.
                         </p>
+
                     </div>
+
                 </div>
 
             </section>
 
+
+            <!-- Recent Website Scans -->
+            <section class="panel recent-scans">
+
+                <h3>Recent Website Scans</h3>
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Website</th>
+                            <th>Risk Level</th>
+                            <th>Risk Score</th>
+                            <th>Status</th>
+                            <th>Scan Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="recentScansBody">
+
+                        <tr>
+                            <td colspan="5" class="empty-message">
+                                Loading scans...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </section>
+
+
+            <!-- Footer -->
             <footer class="main-footer">
                 RAVEN – Web Deception and Social Engineering Protection
             </footer>
@@ -144,7 +304,42 @@
 
     </div>
 
+
+    <!-- Dashboard JavaScript -->
     <script src="js/dashboard.js"></script>
+
+
+    <!-- Logout Functionality -->
+    <script>
+        document.getElementById("logoutButton").addEventListener("click", async () => {
+
+            const token = sessionStorage.getItem("raven_token");
+
+            if (token) {
+
+                try {
+
+                    await fetch("http://127.0.0.1:8000/api/auth/logout", {
+                        method: "POST",
+
+                        headers: {
+                            "Authorization": `Bearer ${token}`
+                        }
+                    });
+
+                } catch (error) {
+
+                    console.error("Logout request failed:", error);
+
+                }
+            }
+
+            sessionStorage.removeItem("raven_token");
+
+            window.location.replace("login.html");
+
+        });
+    </script>
 
 </body>
 </html>

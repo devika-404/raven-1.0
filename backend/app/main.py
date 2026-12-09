@@ -9,6 +9,7 @@ from app.config import DATABASE_NAME
 from app.database import engine, test_database_connection
 from app.models import Base, User, RevokedToken
 from app.routes.dashboard import router as dashboard_router
+from app.routes.scanner import router as scanner_router
 
 app = FastAPI(
     title="RAVEN API",
@@ -18,6 +19,7 @@ app = FastAPI(
 
 app.include_router(auth_router)
 app.include_router(dashboard_router)
+app.include_router(scanner_router)
 Base.metadata.create_all(bind=engine)
 
 # Frontend connection settings
