@@ -14,19 +14,21 @@ const EXTENSION_ID = "aiddehdkbhillmpiipldmikelojfojfb";
 // EXTENSION TOKEN CONNECTION
 // ==========================================
 
+
 function connectExtension(accessToken) {
+    return new Promise(resolve => {
+        if (!EXTENSION_ID) {
+            console.warn("RAVEN Extension ID is not configured.");
+            resolve(false);
+            return;
+        }
 
-    if (!EXTENSION_ID) {
-        console.warn("RAVEN Extension ID is not configured.");
-        return;
-    }
+        if (!window.chrome?.runtime?.sendMessage) {
+            console.warn("Chrome extension messaging is unavailable.");
+            resolve(false);
+            return;
+        }
 
-    if (!window.chrome?.runtime?.sendMessage) {
-        console.warn("Chrome extension messaging is unavailable.");
-        return;
-    }
-
-    try {
         chrome.runtime.sendMessage(
             EXTENSION_ID,
             {
@@ -34,12 +36,12 @@ function connectExtension(accessToken) {
                 token: accessToken
             },
             response => {
-
                 if (chrome.runtime.lastError) {
                     console.warn(
-                        "Extension connection:",
+                        "RAVEN extension connection:",
                         chrome.runtime.lastError.message
                     );
+                    resolve(false);
                     return;
                 }
 
@@ -47,18 +49,17 @@ function connectExtension(accessToken) {
                     console.log(
                         "RAVEN extension authentication successful."
                     );
+                    resolve(true);
                 } else {
                     console.warn(
-                        "Extension authentication failed:",
+                        "RAVEN extension authentication failed:",
                         response?.message
                     );
+                    resolve(false);
                 }
             }
         );
-
-    } catch (error) {
-        console.warn("Extension connection failed:", error);
-    }
+    });
 }
 
 
@@ -124,12 +125,11 @@ if (loginForm) {
             message.textContent =
                 "Login successful! Redirecting...";
 
-            // Connect browser extension.
-            connectExtension(data.access_token);
+           // Connect browser extension before redirecting.
+await connectExtension(data.access_token);
 
-            // Open dashboard.
-            window.location.href = "index.html";
-
+// Open dashboard.
+window.location.href = "index.html";
         } catch (error) {
 
             message.style.color = "#ff7777";

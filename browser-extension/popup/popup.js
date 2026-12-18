@@ -1,44 +1,77 @@
+console.log("RAVEN POPUP: JavaScript loaded.");
 document.addEventListener("DOMContentLoaded", async () => {
 
     const statusElement = document.getElementById("status");
-    const statusDot = document.getElementById("status-dot"); // new
+    const statusDot = document.getElementById("status-dot");
     const descriptionElement =
         document.getElementById("status-description");
+
+    const toggleButton =
+        document.getElementById("protection-toggle");
 
     const checkButton = document.getElementById("check-button");
     const titleElement = document.getElementById("page-title");
     const domainElement = document.getElementById("page-domain");
     const messageElement = document.getElementById("message");
 
-    // Get current protection status
-    chrome.runtime.sendMessage(
-        { action: "GET_EXTENSION_STATUS" },
-        (response) => {
+    const riskScoreElement = document.getElementById("risk-score");
+const riskLevelElement = document.getElementById("risk-level");
+const riskBarFill = document.getElementById("risk-bar-fill");
+const riskFindingsElement = document.getElementById("risk-findings");
+const scanTimeElement = document.getElementById("scan-time");
 
-            if (chrome.runtime.lastError || !response) {
-                statusElement.textContent = "Status unavailable";
-                return;
-            }
+    let protectionEnabled = false;
 
-            const enabled = response.protectionEnabled;
+    function updateProtectionUI(enabled) {
+        protectionEnabled = enabled;
 
-            statusElement.textContent = enabled
-                ? "Protection Enabled"
-                : "Protection Disabled";
+        statusElement.textContent = enabled
+            ? "Protection Enabled"
+            : "Protection Disabled";
 
-            descriptionElement.textContent = enabled
-                ? "Protection setting is enabled"
-                : "Initial development mode";
+        descriptionElement.textContent = enabled
+            ? "Browser monitoring is enabled"
+            : "Browser monitoring is disabled";
 
-            statusDot.classList.toggle("on", enabled); // new
-        }
-    );
+        statusDot.classList.toggle("on", enabled);
 
-    // Check the currently active webpage
+        toggleButton.textContent = enabled
+            ? "Disable Protection"
+            : "Enable Protection";
+    }
+
+    // Load saved protection status.
+    async function loadProtectionStatus() {
+        const settings = await chrome.storage.local.get({
+            protectionEnabled: true
+        });
+
+        updateProtectionUI(settings.protectionEnabled);
+    }
+
+    await loadProtectionStatus();
+
+    // Enable or disable protection.
+    toggleButton.addEventListener("click", async () => {
+        const newStatus = !protectionEnabled;
+
+        await chrome.storage.local.set({
+            protectionEnabled: newStatus
+        });
+
+        updateProtectionUI(newStatus);
+
+        messageElement.textContent = newStatus
+            ? "Protection enabled successfully."
+            : "Protection disabled successfully.";
+    });
+
+    // Inspect the current webpage.
     checkButton.addEventListener("click", async () => {
+        console.log("RAVEN POPUP: Check button clicked.");
 
         messageElement.textContent = "Checking webpage...";
-        console.log("RAVEN: Check button clicked");
+
         try {
             const [tab] = await chrome.tabs.query({
                 active: true,
@@ -48,27 +81,69 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (!tab || !tab.id) {
                 throw new Error("No active tab found.");
             }
-            console.log("RAVEN: Sending message to tab", tab.id);
-            const response = await chrome.tabs.sendMessage(
-                tab.id,
-                { action: "CHECK_CURRENT_PAGE" }
-            );
-            console.log("RAVEN: Received response", response);
 
-            if (!response || !response.success) {
-                throw new Error("Could not read webpage information.");
-            }
+           console.log("RAVEN POPUP: Target tab ID:", tab.id);
+console.log("RAVEN POPUP: Target tab URL:", tab.url);
+
+const response = await chrome.tabs.sendMessage(
+    tab.id,
+    { action: "CHECK_CURRENT_PAGE" }
+);
+
+console.log("RAVEN POPUP: Received response:", response);
+console.log("RAVEN POPUP: Tab ID:", tab.id);
+console.log("RAVEN POPUP: Response:", response);
+          if (!response || !response.success) {
+    console.error("RAVEN POPUP: Invalid response:", response);
+    throw new Error(
+        response?.message || "Could not inspect this page."
+    );
+}
 
             titleElement.textContent = response.pageTitle;
             domainElement.textContent = response.pageDomain;
+            riskScoreElement.textContent = response.riskScore;
 
+riskLevelElement.textContent =
+    response.riskLevel + " Risk";
+
+riskLevelElement.className =
+    response.riskLevel.toLowerCase();
+
+riskBarFill.style.width = response.riskScore + "%";
+
+riskBarFill.style.background =
+    response.riskLevel === "High"
+        ? "#ff6b6b"
+        : response.riskLevel === "Medium"
+            ? "#f5b84b"
+            : "#3de3a0";
+
+riskFindingsElement.replaceChildren();
+
+if (response.findings.length === 0) {
+    const item = document.createElement("li");
+    item.textContent = "No suspicious characteristics detected.";
+    riskFindingsElement.appendChild(item);
+} else {
+    response.findings.forEach(finding => {
+        const item = document.createElement("li");
+        item.textContent = finding;
+        riskFindingsElement.appendChild(item);
+    });
+}
+
+scanTimeElement.textContent =
+    "Last scanned: " +
+    new Date(response.scannedAt).toLocaleString();
             messageElement.textContent =
-                "Webpage information retrieved successfully.";
+                "Page checked. Risk: " +
+                response.riskLevel +
+                " (" + response.riskScore + "/100).";
 
         } catch (error) {
-
-            messageElement.textContent =
-                "Unable to inspect this page. Try a normal website.";
+messageElement.textContent =
+    "Inspection failed: " + error.message;
 
             console.error("RAVEN error:", error);
         }

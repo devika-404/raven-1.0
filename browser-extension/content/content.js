@@ -1,25 +1,32 @@
 
-// RAVEN - Live Website Detection
-// This script checks page structure and suspicious characteristics.
-// It never reads or stores user-entered passwords.
-
 (function () {
     "use strict";
-    console.log("RAVEN: Content script loaded successfully.");
 
-    const findings = [];
-    let riskScore = 0;
+    console.log("RAVEN: Protection-aware content script loaded.");
 
-    function addFinding(description, points) {
-        findings.push(description);
-        riskScore += points;
+    let protectionEnabled = true;
+
+    async function getProtectionStatus() {
+        const settings = await chrome.storage.local.get({
+            protectionEnabled: true
+        });
+
+        protectionEnabled = settings.protectionEnabled;
+        return protectionEnabled;
     }
 
     function analyzePage() {
-        const pageURL = window.location.href;
-        const hostname = window.location.hostname;
+        const pageURL = location.href;
+        const hostname = location.hostname;
 
-        // 1. Check whether a password form is served over HTTP.
+        const findings = [];
+        let riskScore = 0;
+
+        function addFinding(description, points) {
+            findings.push(description);
+            riskScore += points;
+        }
+
         const passwordFields = document.querySelectorAll(
             'input[type="password"]'
         );
@@ -31,21 +38,16 @@
             );
         }
 
-        // 2. Check whether forms submit data to another domain.
-        const forms = document.querySelectorAll("form");
-
-        forms.forEach(form => {
+        document.querySelectorAll("form").forEach(form => {
             const action = form.getAttribute("action");
-
-            if (!action || action.trim() === "") return;
+            if (!action || !action.trim()) return;
 
             try {
-                const actionURL = new URL(action, window.location.href);
+                const actionURL = new URL(action, location.href);
 
                 if (
                     actionURL.hostname !== hostname &&
-                    (actionURL.protocol === "http:" ||
-                     actionURL.protocol === "https:")
+                    ["http:", "https:"].includes(actionURL.protocol)
                 ) {
                     addFinding(
                         "A form submits data to a different domain.",
@@ -57,7 +59,6 @@
             }
         });
 
-        // 3. Check for multiple password fields.
         if (passwordFields.length >= 3) {
             addFinding(
                 "Multiple password fields detected on the same page.",
@@ -65,7 +66,6 @@
             );
         }
 
-        // 4. Check suspicious URL terms.
         const suspiciousTerms = [
             "verify-account",
             "secure-login",
@@ -74,17 +74,18 @@
             "signin-verify"
         ];
 
-        const lowerURL = pageURL.toLowerCase();
-
-        if (suspiciousTerms.some(term => lowerURL.includes(term))) {
+        if (suspiciousTerms.some(term =>
+            pageURL.toLowerCase().includes(term)
+        )) {
             addFinding(
                 "URL contains a suspicious account-verification pattern.",
                 15
             );
         }
 
-        // 5. Check for urgency-related language in visible page text.
-        const pageText = document.body.innerText.toLowerCase();
+        const pageText = document.body
+            ? document.body.innerText.toLowerCase()
+            : "";
 
         const urgencyTerms = [
             "account suspended",
@@ -94,11 +95,7 @@
             "immediate action required"
         ];
 
-        const matchedTerms = urgencyTerms.filter(term =>
-            pageText.includes(term)
-        );
-
-        if (matchedTerms.length > 0) {
+        if (urgencyTerms.some(term => pageText.includes(term))) {
             addFinding(
                 "Page contains urgent account-related language.",
                 10
@@ -107,47 +104,155 @@
 
         riskScore = Math.min(riskScore, 100);
 
-        let riskLevel = "Low";
+        const riskLevel = riskScore >= 60
+            ? "High"
+            : riskScore >= 30
+                ? "Medium"
+                : "Low";
 
-        if (riskScore >= 60) {
-            riskLevel = "High";
-        } else if (riskScore >= 30) {
-            riskLevel = "Medium";
-        }
-
-        const result = {
+        return {
             type: "RAVEN_SCAN_RESULT",
             website_url: pageURL,
-            hostname: hostname,
+            hostname,
+            page_title: document.title,
             risk_score: riskScore,
             risk_level: riskLevel,
-            findings: findings,
+            findings,
             scanned_at: new Date().toISOString()
         };
+    }
 
-        console.log("RAVEN Live Analysis:", result);
+    function saveResult(result) {
+        chrome.runtime.sendMessage(result, response => {
+            if (chrome.runtime.lastError) {
+                console.warn(
+                    "RAVEN background connection:",
+                    chrome.runtime.lastError.message
+                );
+                return;
+            }
 
-        // Send results to the background service worker.
-        try {
-            chrome.runtime.sendMessage(result, response => {
-                if (chrome.runtime.lastError) {
-                    console.warn(
-                        "RAVEN background connection:",
-                        chrome.runtime.lastError.message
-                    );
+            console.log("RAVEN background response:", response);
+        });
+    }
+
+    async function scanIfEnabled() {
+        const enabled = await getProtectionStatus();
+
+        if (!enabled) {
+            console.log("RAVEN: Protection disabled. Scan skipped.");
+            return null;
+        }
+
+        const result = analyzePage();
+        console.log("RAVEN: Page analysis:", result);
+        saveResult(result);
+
+        return result;
+    }
+
+    chrome.runtime.onMessage.addListener(
+        (message, sender, sendResponse) => {
+
+            if (message.action !== "CHECK_CURRENT_PAGE") {
+                return;
+            }
+
+            getProtectionStatus().then(enabled => {
+
+                if (!enabled) {
+                    sendResponse({
+                        success: false,
+                        message: "RAVEN protection is disabled."
+                    });
                     return;
                 }
 
-                console.log("RAVEN response:", response);
-            });
-        } catch (error) {
-            console.error("RAVEN message error:", error);
-        }
-    }
-    console.log("RAVEN: Starting page analysis...");
-    // Run analysis after the page loads.
-    analyzePage();
+                const result = analyzePage();
+                saveResult(result);
 
-    console.log("RAVEN: Page analysis function completed.");
+                sendResponse({
+                    success: true,
+                    pageTitle: result.page_title,
+                    pageDomain: result.hostname,
+                    riskScore: result.risk_score,
+                    riskLevel: result.risk_level,
+                    findings: result.findings,
+                    scannedAt: result.scanned_at
+                });
+            }).catch(error => {
+                console.error("RAVEN:", error);
+
+                sendResponse({
+                    success: false,
+                    message: "Unable to read protection settings."
+                });
+            });
+
+            return true;
+        }
+    );
+
+    // React to changes made using the popup toggle.
+    chrome.storage.onChanged.addListener((changes, areaName) => {
+        if (
+            areaName === "local" &&
+            changes.protectionEnabled
+        ) {
+            protectionEnabled = changes.protectionEnabled.newValue;
+
+            if (protectionEnabled) {
+                scanIfEnabled();
+            } else {
+                console.log("RAVEN: Protection has been disabled.");
+            }
+        }
+    });
+
+    // Initial page analysis.
+scanIfEnabled();
+
+// Dynamic page monitoring.
+let mutationTimer = null;
+
+const pageObserver = new MutationObserver(() => {
+
+    if (!protectionEnabled) {
+        return;
+    }
+
+    // Wait for multiple page changes to settle.
+    clearTimeout(mutationTimer);
+
+    mutationTimer = setTimeout(async () => {
+
+        const enabled = await getProtectionStatus();
+
+        if (!enabled) {
+            return;
+        }
+
+        console.log(
+            "RAVEN: Dynamic page change detected. Re-scanning..."
+        );
+
+        scanIfEnabled();
+
+    }, 1000);
+});
+
+// Observe changes to webpage content and relevant attributes.
+if (document.documentElement) {
+
+    pageObserver.observe(document.documentElement, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: ["type", "action"]
+    });
+
+    console.log("RAVEN: Dynamic page monitoring started.");
+}
 
 })();

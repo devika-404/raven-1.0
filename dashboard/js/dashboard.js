@@ -1,5 +1,5 @@
 
-const API_BASE_URL = "http://127.0.0.1:8000";
+const DASHBOARD_API_BASE_URL = "http://127.0.0.1:8000";
 
 document.addEventListener("DOMContentLoaded", loadDashboard);
 
@@ -12,12 +12,15 @@ async function loadDashboard() {
     }
 
     try {
-        const response = await fetch(`${API_BASE_URL}/api/dashboard/stats`, {
-            method: "GET",
-            headers: {
-                "Authorization": `Bearer ${token}`
+        const response = await fetch(
+            `${DASHBOARD_API_BASE_URL}/api/dashboard/stats`,
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
             }
-        });
+        );
 
         if (response.status === 401) {
             sessionStorage.removeItem("raven_token");
@@ -30,7 +33,6 @@ async function loadDashboard() {
         }
 
         const data = await response.json();
-
         updateDashboard(data);
 
     } catch (error) {
@@ -39,13 +41,11 @@ async function loadDashboard() {
 }
 
 function updateDashboard(data) {
-    // Update statistics only when the matching HTML elements exist.
     updateElement("totalScans", data.total_scans);
     updateElement("totalThreats", data.total_threats);
     updateElement("highRiskScans", data.high_risk_scans);
     updateElement("blockedWebsites", data.blocked_websites);
 
-    // Display recent scan records.
     const tableBody = document.getElementById("recentScansBody");
 
     if (tableBody) {

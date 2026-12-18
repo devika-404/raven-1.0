@@ -5,7 +5,7 @@ import re
 from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, HttpUrl
+from pydantic import BaseModel, HttpUrl, Field
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -21,6 +21,15 @@ router = APIRouter(
 
 class ScanRequest(BaseModel):
     website_url: HttpUrl
+
+class BrowserScanRequest(BaseModel):
+    website_url: HttpUrl
+    hostname: str = Field(min_length=1, max_length=255)
+    page_title: str = Field(default="", max_length=500)
+    risk_score: int = Field(ge=0, le=100)
+    risk_level: str
+    findings: list[str] = Field(default_factory=list)
+    scanned_at: str
 
 
 # Known URL-shortening services
@@ -252,6 +261,44 @@ def scan_website(
         "recommendation": result["recommendation"],
         "scanned_at": scan_record.scanned_at
     }
+
+
+@router.post("/browser-result")
+def save_browser_scan(
+    request: BrowserScanRequest,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user)
+):
+    if request.risk_level not in ("Low", "Medium", "High"):
+        from fastapi import HTTPException
+        raise HTTPException(
+            status_code=422,
+            detail="Invalid risk level."
+        )
+
+    scan_record = Scan(
+        user_id=current_user.id,
+        website_url=str(request.website_url),
+        risk_level=request.risk_level,
+        risk_score=request.risk_score,
+        status="completed",
+        findings=json.dumps(request.findings)
+    )
+
+    db.add(scan_record)
+    db.commit()
+    db.refresh(scan_record)
+
+    return {
+        "success": True,
+        "message": "Browser scan saved successfully.",
+        "scan_id": scan_record.id,
+        "website_url": scan_record.website_url,
+        "risk_level": scan_record.risk_level,
+        "risk_score": scan_record.risk_score,
+        "scanned_at": scan_record.scanned_at
+    }
+
 
 @router.get("/history")
 def get_scan_history(

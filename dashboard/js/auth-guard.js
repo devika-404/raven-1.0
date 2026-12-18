@@ -1,6 +1,5 @@
 
-const API_BASE_URL = "http://127.0.0.1:8000";
-
+const AUTH_GUARD_API_BASE_URL = "http://127.0.0.1:8000";
 (async function protectPage() {
     const token = sessionStorage.getItem("raven_token");
 
@@ -19,8 +18,7 @@ const API_BASE_URL = "http://127.0.0.1:8000";
     }
 
     try {
-        const response = await fetch(`${API_BASE_URL}/api/auth/me`, {
-            method: "GET",
+const response = await fetch(`${AUTH_GUARD_API_BASE_URL}/api/auth/me`, {            method: "GET",
             headers: {
                 "Authorization": `Bearer ${token}`
             }

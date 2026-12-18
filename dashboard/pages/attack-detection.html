@@ -65,33 +65,17 @@
             </header>
 
             <!-- Statistics -->
-            <section class="stats-grid">
+           
+<section class="panel page-panel">
+    <div class="panel-head">
+        <h3>Detection Categories</h3>
+        <span class="chip">8 categories</span>
+    </div>
 
-                <div class="stat-card">
-                    <p>Phishing Websites</p>
-                    <h2>0</h2>
-                    <span>Detected so far</span>
-                </div>
-
-                <div class="stat-card">
-                    <p>Fake CAPTCHA</p>
-                    <h2>0</h2>
-                    <span>Detected so far</span>
-                </div>
-
-                <div class="stat-card">
-                    <p>Fake Browser Updates</p>
-                    <h2>0</h2>
-                    <span>Detected so far</span>
-                </div>
-
-                <div class="stat-card">
-                    <p>Suspicious Downloads</p>
-                    <h2>0</h2>
-                    <span>Detected so far</span>
-                </div>
-
-            </section>
+    <div class="info-grid" id="category-list">
+        <p>Loading detection categories...</p>
+    </div>
+</section>
 
             <!-- Detection Categories -->
             <section class="panel page-panel">
@@ -159,6 +143,34 @@
 
     </div>
 
+<section class="panel page-panel">
+    <div class="panel-head">
+        <h3>Detected Attacks</h3>
+        <span class="chip">Live scan records</span>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Website</th>
+                    <th>Attack Category</th>
+                    <th>Risk Level</th>
+                    <th>Score</th>
+                    <th>Detected At</th>
+                </tr>
+            </thead>
+
+            <tbody id="detection-table-body">
+                <tr>
+                    <td colspan="5">Loading detections...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+
     <script>
         // Simple category filter for the search box
         const searchInput = document.getElementById("category-search");
@@ -179,5 +191,6 @@
         });
     </script>
 <script src="../js/auth-guard.js"></script>
+<script src="../js/attacks.js"></script>
 </body>
 </html>

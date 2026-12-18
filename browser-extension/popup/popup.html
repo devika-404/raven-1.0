@@ -23,11 +23,37 @@
             </div>
         </section>
 
+        <button id="protection-toggle" type="button">
+    Enable Protection
+</button>
+
         <section class="page-card">
             <h3>Current Website</h3>
             <p id="page-title">Not checked yet</p>
             <p id="page-domain">-</p>
         </section>
+
+        <section class="risk-card" id="risk-card">
+    <h3>Website Risk Assessment</h3>
+
+    <div class="risk-score">
+        <span id="risk-score">--</span>
+        <small>/ 100</small>
+    </div>
+
+    <h4 id="risk-level">Not Scanned</h4>
+
+    <div class="risk-bar">
+        <div id="risk-bar-fill"></div>
+    </div>
+
+    <h4>Detection Findings</h4>
+    <ul id="risk-findings">
+        <li>No scan results available.</li>
+    </ul>
+
+    <p id="scan-time">Last scanned: Never</p>
+</section>
 
         <button id="check-button">
             Check Current Page
