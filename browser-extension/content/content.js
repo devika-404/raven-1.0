@@ -5,13 +5,18 @@
     console.log("RAVEN: Protection-aware content script loaded.");
 
     let protectionEnabled = true;
+    let mutationTimer = null;
+
+    const OBSERVER_DEBOUNCE_MS = 1000;
+    const MAX_PAGE_TEXT_LENGTH = 10000;
 
     async function getProtectionStatus() {
         const settings = await chrome.storage.local.get({
             protectionEnabled: true
         });
 
-        protectionEnabled = settings.protectionEnabled;
+        protectionEnabled = settings.protectionEnabled !== false;
+
         return protectionEnabled;
     }
 
@@ -27,6 +32,7 @@
             riskScore += points;
         }
 
+        // Check for password fields on unencrypted pages.
         const passwordFields = document.querySelectorAll(
             'input[type="password"]'
         );
@@ -38,8 +44,10 @@
             );
         }
 
+        // Check for forms submitting data to another hostname.
         document.querySelectorAll("form").forEach(form => {
             const action = form.getAttribute("action");
+
             if (!action || !action.trim()) return;
 
             try {
@@ -59,6 +67,7 @@
             }
         });
 
+        // Check for multiple password fields.
         if (passwordFields.length >= 3) {
             addFinding(
                 "Multiple password fields detected on the same page.",
@@ -66,6 +75,7 @@
             );
         }
 
+        // Check suspicious URL patterns.
         const suspiciousTerms = [
             "verify-account",
             "secure-login",
@@ -74,17 +84,22 @@
             "signin-verify"
         ];
 
-        if (suspiciousTerms.some(term =>
-            pageURL.toLowerCase().includes(term)
-        )) {
+        if (
+            suspiciousTerms.some(term =>
+                pageURL.toLowerCase().includes(term)
+            )
+        ) {
             addFinding(
                 "URL contains a suspicious account-verification pattern.",
                 15
             );
         }
 
+        // Limit the amount of page text processed.
         const pageText = document.body
-            ? document.body.innerText.toLowerCase()
+            ? document.body.innerText
+                .slice(0, MAX_PAGE_TEXT_LENGTH)
+                .toLowerCase()
             : "";
 
         const urgencyTerms = [
@@ -95,7 +110,9 @@
             "immediate action required"
         ];
 
-        if (urgencyTerms.some(term => pageText.includes(term))) {
+        if (
+            urgencyTerms.some(term => pageText.includes(term))
+        ) {
             addFinding(
                 "Page contains urgent account-related language.",
                 10
@@ -123,34 +140,71 @@
     }
 
     function saveResult(result) {
-        chrome.runtime.sendMessage(result, response => {
-            if (chrome.runtime.lastError) {
-                console.warn(
-                    "RAVEN background connection:",
-                    chrome.runtime.lastError.message
-                );
-                return;
-            }
+        try {
+            chrome.runtime.sendMessage(result, response => {
+                if (chrome.runtime.lastError) {
+                    console.warn(
+                        "RAVEN background connection:",
+                        chrome.runtime.lastError.message
+                    );
+                    return;
+                }
 
-            console.log("RAVEN background response:", response);
-        });
+                if (!response || !response.success) {
+                    console.warn(
+                        "RAVEN: Scan result could not be saved.",
+                        response?.message
+                    );
+                    return;
+                }
+
+                console.log(
+                    "RAVEN background response:",
+                    response
+                );
+            });
+        } catch (error) {
+            console.error(
+                "RAVEN: Unable to send scan result.",
+                error
+            );
+        }
     }
 
-    async function scanIfEnabled() {
-        const enabled = await getProtectionStatus();
-
-        if (!enabled) {
-            console.log("RAVEN: Protection disabled. Scan skipped.");
-            return null;
-        }
-
+    function performScan() {
         const result = analyzePage();
+
         console.log("RAVEN: Page analysis:", result);
+
         saveResult(result);
 
         return result;
     }
 
+    async function scanIfEnabled() {
+        try {
+            const enabled = await getProtectionStatus();
+
+            if (!enabled) {
+                console.log(
+                    "RAVEN: Protection disabled. Scan skipped."
+                );
+                return null;
+            }
+
+            return performScan();
+
+        } catch (error) {
+            console.error(
+                "RAVEN: Unable to check protection status.",
+                error
+            );
+
+            return null;
+        }
+    }
+
+    // Handle manual scans requested by the popup.
     chrome.runtime.onMessage.addListener(
         (message, sender, sendResponse) => {
 
@@ -158,101 +212,96 @@
                 return;
             }
 
-            getProtectionStatus().then(enabled => {
+            getProtectionStatus()
+                .then(enabled => {
 
-                if (!enabled) {
+                    if (!enabled) {
+                        sendResponse({
+                            success: false,
+                            message: "RAVEN protection is disabled."
+                        });
+                        return;
+                    }
+
+                    const result = performScan();
+
+                    sendResponse({
+                        success: true,
+                        pageTitle: result.page_title,
+                        pageDomain: result.hostname,
+                        riskScore: result.risk_score,
+                        riskLevel: result.risk_level,
+                        findings: result.findings,
+                        scannedAt: result.scanned_at
+                    });
+                })
+                .catch(error => {
+                    console.error("RAVEN:", error);
+
                     sendResponse({
                         success: false,
-                        message: "RAVEN protection is disabled."
+                        message: "Unable to read protection settings."
                     });
-                    return;
-                }
-
-                const result = analyzePage();
-                saveResult(result);
-
-                sendResponse({
-                    success: true,
-                    pageTitle: result.page_title,
-                    pageDomain: result.hostname,
-                    riskScore: result.risk_score,
-                    riskLevel: result.risk_level,
-                    findings: result.findings,
-                    scannedAt: result.scanned_at
                 });
-            }).catch(error => {
-                console.error("RAVEN:", error);
-
-                sendResponse({
-                    success: false,
-                    message: "Unable to read protection settings."
-                });
-            });
 
             return true;
         }
     );
 
-    // React to changes made using the popup toggle.
-    chrome.storage.onChanged.addListener((changes, areaName) => {
-        if (
-            areaName === "local" &&
-            changes.protectionEnabled
-        ) {
-            protectionEnabled = changes.protectionEnabled.newValue;
+    // React to changes made through the popup.
+    chrome.storage.onChanged.addListener(
+        (changes, areaName) => {
+
+            if (
+                areaName !== "local" ||
+                !changes.protectionEnabled
+            ) {
+                return;
+            }
+
+            protectionEnabled =
+                changes.protectionEnabled.newValue !== false;
 
             if (protectionEnabled) {
+                console.log("RAVEN: Protection enabled.");
                 scanIfEnabled();
             } else {
-                console.log("RAVEN: Protection has been disabled.");
+                console.log("RAVEN: Protection disabled.");
+
+                clearTimeout(mutationTimer);
             }
         }
-    });
+    );
 
-    // Initial page analysis.
-scanIfEnabled();
+    // Monitor dynamic webpage changes.
+    const pageObserver = new MutationObserver(() => {
 
-// Dynamic page monitoring.
-let mutationTimer = null;
-
-const pageObserver = new MutationObserver(() => {
-
-    if (!protectionEnabled) {
-        return;
-    }
-
-    // Wait for multiple page changes to settle.
-    clearTimeout(mutationTimer);
-
-    mutationTimer = setTimeout(async () => {
-
-        const enabled = await getProtectionStatus();
-
-        if (!enabled) {
+        if (!protectionEnabled) {
             return;
         }
 
-        console.log(
-            "RAVEN: Dynamic page change detected. Re-scanning..."
-        );
+        clearTimeout(mutationTimer);
 
-        scanIfEnabled();
-
-    }, 1000);
-});
-
-// Observe changes to webpage content and relevant attributes.
-if (document.documentElement) {
-
-    pageObserver.observe(document.documentElement, {
-        childList: true,
-        subtree: true,
-        characterData: true,
-        attributes: true,
-        attributeFilter: ["type", "action"]
+        mutationTimer = setTimeout(() => {
+            scanIfEnabled();
+        }, OBSERVER_DEBOUNCE_MS);
     });
 
-    console.log("RAVEN: Dynamic page monitoring started.");
-}
+    if (document.documentElement) {
+        pageObserver.observe(document.documentElement, {
+            childList: true,
+            subtree: true,
+            characterData: true,
+            attributes: true,
+            attributeFilter: ["type", "action"]
+        });
+
+        console.log(
+            "RAVEN: Dynamic page monitoring started."
+        );
+    }
+
+    // Initial page analysis.
+    scanIfEnabled();
 
 })();

@@ -1,4 +1,7 @@
 
+
+"use strict";
+
 console.log("RAVEN: Background service worker started.");
 
 const DEFAULT_SETTINGS = {
@@ -7,22 +10,38 @@ const DEFAULT_SETTINGS = {
 
 const DUPLICATE_WINDOW_MS = 30000;
 const MAX_HISTORY = 100;
+const BACKEND_TIMEOUT_MS = 10000;
 
-// Serialize scan processing to prevent simultaneous requests
-// from bypassing duplicate detection.
+const BACKEND_URL =
+    "http://127.0.0.1:8000/api/scanner/browser-result";
+
+const ALLOWED_DASHBOARD_ORIGINS = [
+    "http://127.0.0.1:5500",
+    "http://localhost:5500"
+];
+
+// Serialize scan processing to prevent simultaneous
+// requests from bypassing duplicate detection.
 let scanSaveQueue = Promise.resolve();
+
 
 // Handle popup and content-script messages.
 chrome.runtime.onMessage.addListener(
     (message, sender, sendResponse) => {
 
+        if (!message || typeof message !== "object") {
+            return;
+        }
+
         // Return extension protection status.
         if (message.action === "GET_EXTENSION_STATUS") {
+
             chrome.storage.local.get(DEFAULT_SETTINGS)
                 .then(settings => {
                     sendResponse({
                         success: true,
-                        protectionEnabled: settings.protectionEnabled
+                        protectionEnabled:
+                            settings.protectionEnabled !== false
                     });
                 })
                 .catch(error => {
@@ -48,14 +67,21 @@ chrome.runtime.onMessage.addListener(
                 .then(result => {
                     sendResponse({
                         success: true,
+                        saved: result.saved,
                         duplicate: result.duplicate,
+                        synced: result.synced,
                         message: result.duplicate
                             ? "Duplicate scan ignored."
-                            : "Scan result saved successfully."
+                            : result.synced
+                                ? "Scan saved and synced successfully."
+                                : "Scan saved locally. Backend sync pending."
                     });
                 })
                 .catch(error => {
-                    console.error("RAVEN storage error:", error);
+                    console.error(
+                        "RAVEN: Scan processing error:",
+                        error
+                    );
 
                     sendResponse({
                         success: false,
@@ -69,9 +95,13 @@ chrome.runtime.onMessage.addListener(
 );
 
 
-async function saveScanResult(scan, sender) {
+// Validate incoming scan data.
+function validateScan(scan) {
 
-    // Validate scan data.
+    if (!scan || typeof scan !== "object") {
+        return false;
+    }
+
     const validScore =
         Number.isInteger(scan.risk_score) &&
         scan.risk_score >= 0 &&
@@ -80,16 +110,53 @@ async function saveScanResult(scan, sender) {
     const validRiskLevel =
         ["Low", "Medium", "High"].includes(scan.risk_level);
 
-    if (
-        !validScore ||
-        !validRiskLevel ||
-        typeof scan.website_url !== "string" ||
-        typeof scan.hostname !== "string" ||
-        !Array.isArray(scan.findings) ||
-        !scan.findings.every(item => typeof item === "string") ||
-        typeof scan.scanned_at !== "string" ||
-        !Number.isFinite(Date.parse(scan.scanned_at))
-    ) {
+    const validURL = (() => {
+        try {
+            const parsedURL = new URL(scan.website_url);
+
+            return (
+                ["http:", "https:"].includes(parsedURL.protocol) &&
+                parsedURL.hostname === scan.hostname
+            );
+        } catch (error) {
+            return false;
+        }
+    })();
+
+    const validFindings =
+        Array.isArray(scan.findings) &&
+        scan.findings.length <= 50 &&
+        scan.findings.every(item =>
+            typeof item === "string" &&
+            item.length <= 500
+        );
+
+    const validTimestamp =
+        typeof scan.scanned_at === "string" &&
+        Number.isFinite(Date.parse(scan.scanned_at));
+
+    const validTitle =
+        scan.page_title === undefined ||
+        (
+            typeof scan.page_title === "string" &&
+            scan.page_title.length <= 1000
+        );
+
+    return (
+        validScore &&
+        validRiskLevel &&
+        validURL &&
+        validFindings &&
+        validTimestamp &&
+        validTitle
+    );
+}
+
+
+// Save and synchronize a scan result.
+async function saveScanResult(scan, sender) {
+
+    if (!validateScan(scan)) {
         throw new Error("Invalid scan result.");
     }
 
@@ -105,13 +172,13 @@ async function saveScanResult(scan, sender) {
     const currentTabId = sender.tab?.id ?? null;
     const currentTime = Date.parse(scan.scanned_at);
 
-    // Find the latest scan for this website and browser tab.
+    // Find the latest scan for this website and tab.
     const latestScan = history.find(item =>
         item.website_url === scan.website_url &&
         item.tab_id === currentTabId
     );
 
-    // Check whether this is an identical recent scan.
+    // Check for an identical recent scan.
     if (latestScan) {
 
         const latestTime = Date.parse(latestScan.scanned_at);
@@ -138,7 +205,8 @@ async function saveScanResult(scan, sender) {
 
             return {
                 saved: false,
-                duplicate: true
+                duplicate: true,
+                synced: false
             };
         }
     }
@@ -165,7 +233,7 @@ async function saveScanResult(scan, sender) {
         item.risk_level === "Medium"
     ).length;
 
-    // Save locally first.
+    // Save locally before attempting backend synchronization.
     await chrome.storage.local.set({
         latestScan: record,
         scanHistory: limitedHistory,
@@ -174,21 +242,25 @@ async function saveScanResult(scan, sender) {
 
     console.log("RAVEN: Scan saved locally.");
 
-    // Retrieve the dashboard authentication token.
+    // Retrieve dashboard authentication token.
     const authData = await chrome.storage.local.get([
         "ravenAuthToken"
     ]);
 
     const token = authData.ravenAuthToken;
 
-    if (!token) {
+    if (
+        typeof token !== "string" ||
+        token.length === 0
+    ) {
         console.warn(
-            "RAVEN: Scan saved locally; sign in to dashboard to sync."
+            "RAVEN: Scan saved locally. Sign in to synchronize."
         );
 
         return {
             saved: true,
-            duplicate: false
+            duplicate: false,
+            synced: false
         };
     }
 
@@ -203,19 +275,23 @@ async function saveScanResult(scan, sender) {
         scanned_at: scan.scanned_at
     };
 
-    // Synchronize with FastAPI.
+    // Synchronize with FastAPI with a timeout.
+    const controller = new AbortController();
+
+    const timeoutId = setTimeout(() => {
+        controller.abort();
+    }, BACKEND_TIMEOUT_MS);
+
     try {
-        const response = await fetch(
-            "http://127.0.0.1:8000/api/scanner/browser-result",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`
-                },
-                body: JSON.stringify(payload)
-            }
-        );
+        const response = await fetch(BACKEND_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+        });
 
         if (!response.ok) {
 
@@ -240,22 +316,38 @@ async function saveScanResult(scan, sender) {
         const result = await response.json();
 
         console.log(
-            "RAVEN: Browser scan synced to backend. Scan ID:",
+            "RAVEN: Browser scan synced successfully. Scan ID:",
             result.scan_id
         );
 
+        return {
+            saved: true,
+            duplicate: false,
+            synced: true
+        };
+
     } catch (error) {
 
-        console.error(
-            "RAVEN: Backend unavailable; scan remains saved locally.",
-            error.message
-        );
-    }
+        if (error.name === "AbortError") {
+            console.error(
+                "RAVEN: Backend request timed out."
+            );
+        } else {
+            console.error(
+                "RAVEN: Backend unavailable. Scan remains saved locally.",
+                error.message
+            );
+        }
 
-    return {
-        saved: true,
-        duplicate: false
-    };
+        return {
+            saved: true,
+            duplicate: false,
+            synced: false
+        };
+
+    } finally {
+        clearTimeout(timeoutId);
+    }
 }
 
 
@@ -263,7 +355,10 @@ async function saveScanResult(scan, sender) {
 chrome.runtime.onMessageExternal.addListener(
     (message, sender, sendResponse) => {
 
-        if (message.type !== "RAVEN_SAVE_TOKEN") {
+        if (
+            !message ||
+            message.type !== "RAVEN_SAVE_TOKEN"
+        ) {
             return;
         }
 
@@ -280,12 +375,9 @@ chrome.runtime.onMessageExternal.addListener(
             return;
         }
 
-        const allowedOrigins = [
-            "http://127.0.0.1:5500",
-            "http://localhost:5500"
-        ];
-
-        if (!allowedOrigins.includes(senderOrigin)) {
+        if (
+            !ALLOWED_DASHBOARD_ORIGINS.includes(senderOrigin)
+        ) {
             sendResponse({
                 success: false,
                 message: "Unauthorized dashboard origin."
@@ -296,7 +388,8 @@ chrome.runtime.onMessageExternal.addListener(
         // Validate authentication token.
         if (
             typeof message.token !== "string" ||
-            message.token.length < 20
+            message.token.length < 20 ||
+            message.token.length > 8192
         ) {
             sendResponse({
                 success: false,
@@ -305,6 +398,7 @@ chrome.runtime.onMessageExternal.addListener(
             return;
         }
 
+        // Store the dashboard token.
         chrome.storage.local.set({
             ravenAuthToken: message.token
         })
